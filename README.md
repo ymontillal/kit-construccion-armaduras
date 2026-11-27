@@ -56,7 +56,7 @@ y abrir `http://localhost:8000` en el navegador.
 
 ## Cómo citar
 
-Montilla-López, Y. J., Rodriguez, R. O. y Linares Rodríguez, B. B. (2026). *Kit de Construcción de Armaduras* (versión 1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+Montilla-López, Y. J., Rodriguez, R. O. y Linares Rodríguez, B. B. (2026). *Kit de Construcción de Armaduras* (versión 1.0.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24601283
 
 El archivo [`CITATION.cff`](CITATION.cff) contiene estos datos en formato estándar.
 
@@ -105,7 +105,7 @@ Serve the folder with a web server (browsers block the calculation when `index.h
 
 ## How to cite
 
-Montilla-López, Y. J., Rodriguez, R. O., & Linares Rodríguez, B. B. (2026). *Truss Construction Kit* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+Montilla-López, Y. J., Rodriguez, R. O., & Linares Rodríguez, B. B. (2026). *Truss Construction Kit* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24601283
 
 ## License
 
