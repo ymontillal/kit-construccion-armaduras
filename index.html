@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de Construcción de Armaduras</title>
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fuentes/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fuentes/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f4,#15181c);--paper:light-dark(#ffffff,#1c2026);--ink:light-dark(#17202b,#e8ecf1);--ink2:light-dark(#5a6573,#9aa6b4);
+--grid:light-dark(#e4e9ef,#262c34);--grid2:light-dark(#cdd6e0,#323a45);--line:light-dark(#d9dee4,#2e353f);
+--steel:light-dark(#4f6475,#8aa1b4);--steelhi:light-dark(#8fa4b5,#b9cad8);--acc:light-dark(#6741d9,#9775fa);--bad:#d33a2c;--ok:light-dark(#1d7a3c,#4fc27a);
+--load:light-dark(#26313d,#dfe5ec);--ten:light-dark(#2a78d6,#4a8fe0);--com:light-dark(#e34948,#e95a52);--reac:light-dark(#e07800,#f5a142);--reacT:light-dark(#b35f00,#f5a142);--panel:light-dark(#ffffff,#1f242b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:150px minmax(0,1fr) 290px;grid-template-rows:auto minmax(0,1fr);height:100vh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.01em}
+header .sub{color:var(--ink2);font-size:13px}
+header .sp{flex:1}
+header h1,header .btn{white-space:nowrap}header{flex-wrap:wrap;row-gap:8px}header>*{flex-shrink:0}header h1{flex-shrink:1}#segIdioma button{padding:4px 9px;font-size:13px}
+@media(max-width:1560px){header .sub{display:none}}
+@media(max-width:1200px){header h1{white-space:normal;line-height:1.15;font-size:17px;min-width:0;max-width:210px}}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:38px;padding:6px 12px;border:1px solid var(--line);background:var(--paper);border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--steel)}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn.icon{width:40px;padding:0;font-size:18px}
+.pal{border-right:1px solid var(--line);background:var(--paper);padding:10px 8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pal h2,.side h2{font-size:12px;color:var(--ink2);margin:8px 4px 2px;font-weight:700}
+.item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;cursor:grab;user-select:none;touch-action:none;background:var(--paper)}
+.item:hover{border-color:var(--steel)}.item:active{cursor:grabbing}
+.item svg{width:96px;height:40px}
+.item span{font-size:13px;text-align:center;line-height:1.2}
+.stage{position:relative;background:var(--paper)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;user-select:none;-webkit-user-select:none}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.acciones{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:14px;padding:10px 16px;border-radius:16px;
+  background:color-mix(in srgb,var(--paper) 88%,var(--steel));border:1px solid var(--line);box-shadow:0 4px 16px rgb(0 0 0/.12)}
+.acciones[hidden]{display:none}
+.agarre{display:flex;align-items:center;padding:0 2px;margin:-4px 0 -4px -6px;cursor:grab;color:var(--ink2);touch-action:none;user-select:none}
+.agarre:active{cursor:grabbing}
+.acc{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;font-size:12px;color:var(--ink)}
+.acc span.c{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--paper)}
+.acc:hover span.c{border-color:var(--steel)}.acc.del span.c{background:#f5c518;border-color:#c9a10f;color:#1a1a1a}
+.acc:focus-visible span.c{outline:2px solid var(--acc);outline-offset:2px}
+.acc[disabled]{opacity:.4;cursor:not-allowed}.acc[hidden]{display:none}
+.item.off{opacity:.4;pointer-events:none}
+.modo{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.modo button{border:0;background:var(--paper);padding:8px 16px;min-height:38px;cursor:pointer;font-weight:700;color:var(--ink2)}
+.modo button[aria-pressed=true]{background:var(--steel);color:#fff}
+.lupa{position:absolute;right:14px;top:64px;width:318px;max-width:calc(100% - 28px);background:var(--paper);border:1.5px solid var(--acc);border-radius:14px;box-shadow:0 6px 22px rgb(0 0 0/.14);padding:10px 12px 12px}
+.lupa[hidden]{display:none}#tplBox[hidden]{display:none}
+.lupa h3{margin:0;font-size:16px}
+.lupa{max-height:calc(100% - 78px);overflow-y:auto}
+.chip{min-height:32px;padding:2px 10px;margin:2px 3px 2px 0;border:1px solid var(--line);border-radius:16px;background:var(--paper);cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip sub{line-height:0}
+.lupa .nota sub{line-height:0}
+#bResolver{border-color:var(--ok);color:var(--ok);font-weight:700}#bResolver[hidden]{display:none}#bResolver[aria-busy=true]{opacity:.7;cursor:progress}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}.seg[hidden]{display:none}.seg button{border:0;background:none;min-height:36px;padding:4px 12px;cursor:pointer;font:inherit;color:var(--ink2)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
+.tbf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}.tbf td{padding:3px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.tbf td:nth-child(2){text-align:right}.tbf td:nth-child(3){font-weight:700;width:1.6em;text-align:center}.tbf tr:hover,.tbf tr.on{background:var(--bg)}.tbf sub{line-height:0}
+.ley{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:4px 0}.ley i{display:inline-block;width:18px;height:0;border-top:4px solid;vertical-align:middle;margin-right:4px}
+.res{font-size:14px;line-height:1.7;margin-top:6px}.res div{padding-left:1.2em;text-indent:-1.2em}.res sub{line-height:0}.res .int{color:var(--ink2);font-size:13px}
+.mlbl{align-self:center;font-size:13px;color:var(--ink2);margin-left:6px}.mlbl[hidden],.hud .btn[hidden]{display:none}
+.metodo[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.metodo[hidden]{display:none}.metodo:disabled{opacity:.45;cursor:not-allowed}
+.lupa .asa{display:flex;align-items:center;gap:8px;cursor:grab;user-select:none;touch-action:none;margin:-4px 36px 0 -4px;padding:4px}
+.lupa .asa:active{cursor:grabbing}.lupa .asa svg{width:14px;height:20px;flex:none;color:var(--ink2)}
+.lupa .x{position:absolute;right:6px;top:4px;width:34px;height:34px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink2)}
+.lupa svg{width:100%;height:auto;display:block}
+.lupa .eqs{font-size:14px;line-height:1.7;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;overflow-x:auto}
+.lupa .eqs div{padding-left:1.2em;text-indent:-1.2em}.lupa .eqs .rsec{text-indent:0;padding-left:1.2em;margin-top:2px}.lupa .eqs .chq{color:var(--ink2);padding-left:2.4em;font-size:13px}.lupa .eqs sub{line-height:0}
+.eqg{font-size:14px;line-height:1.75;background:var(--bg);border-radius:8px;padding:6px 10px}.eqg div{padding-left:1.2em;text-indent:-1.2em}.eqg sub{line-height:0}
+.lupa .nota{font-size:12.5px;color:var(--ink2);margin:2px 0 0}
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:7px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:.94}
+.stage.anal .toast{top:auto;bottom:18px}
+.app.sinPal{grid-template-columns:0 minmax(0,1fr) 290px}.app.sinPal .pal{padding:0;border:0;overflow:hidden;visibility:hidden}
+.app.sinLado{grid-template-columns:150px minmax(0,1fr) 34px}.app.sinPal.sinLado{grid-template-columns:0 minmax(0,1fr) 34px}
+.app.sinLado .side{padding:8px 0;overflow:hidden}.app.sinLado .side>:not(#bPanel){display:none}
+#bPanel{position:sticky;top:0;z-index:2;float:right;width:30px;height:30px;margin:4px -8px 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink2);cursor:pointer;font-size:16px;line-height:1}
+#bPanel:hover{border-color:var(--steel);color:var(--ink)}.app.sinLado #bPanel{float:none;display:block;margin:2px auto;height:calc(100vh - 90px);border-radius:8px;writing-mode:vertical-rl}
+.sec>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:700;color:var(--ink2);margin:-2px -4px;padding:4px;border-radius:6px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sec>summary::-webkit-details-marker{display:none}.sec>summary::before{content:"▸";display:inline-block;width:10px;transition:transform .15s}
+.sec[open]>summary::before{transform:rotate(90deg)}.sec[open]>summary{margin-bottom:6px}.sec>summary:hover{color:var(--ink)}
+.sec .resu{font-weight:400;color:var(--ink2);font-size:12px}.sec[open] .resu{display:none}.resu.ok{color:var(--ok)}.resu.bad{color:var(--bad)}
+@media(prefers-reduced-motion:reduce){.sec>summary::before{transition:none}}
+.side{border-left:1px solid var(--line);background:var(--paper);overflow:auto;padding:8px 14px 18px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.chk{display:flex;align-items:center;gap:9px;min-height:30px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--steel)}
+.count{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px}
+.count b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.count small{color:var(--ink2);font-size:12px}
+.eq{margin-top:8px;font-size:15px;text-align:center}
+.status{margin-top:6px;font-size:14px;padding:7px 9px;border-radius:7px;background:var(--bg)}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.steps{margin:0;padding:0;list-style:none;font-size:14px}
+.steps li{display:flex;gap:8px;padding:4px 0;color:var(--ink2)}
+.steps li i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--grid2);display:grid;place-items:center;font-size:12px;flex:none;margin-top:1px}
+.steps li.done{color:var(--ink)}.steps li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps li.now{color:var(--ink);font-weight:700}.steps li.now i{border-color:var(--acc);color:var(--acc)}
+.ed label{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:6px;margin:5px 0;font-size:14px}
+.ed input,.ed select{width:100%;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+.ed .u{color:var(--ink2);font-size:13px;width:24px}
+.ed .ro{font-variant-numeric:tabular-nums}
+.ed .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.muted{color:var(--ink2);font-size:13px}
+#guiaOv{position:fixed;inset:0;z-index:50}#guiaOv[hidden]{display:none}
+#guiaHueco{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgb(0 0 0/.45);outline:2px solid var(--acc);pointer-events:none}
+#guiaGlobo{position:fixed;width:min(350px,92vw);background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 16px;box-shadow:0 8px 28px rgb(0 0 0/.25)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:min(560px,92vw)}
+dialog textarea{width:100%;height:220px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+@media(max-width:860px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:auto auto 62vh auto;height:auto}
+.pal{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.pal h2{display:none}.item{flex:none;width:110px}
+.side{border-left:0;border-top:1px solid var(--line)}header .sub{display:none}
+.app.sinPal,.app.sinLado,.app.sinPal.sinLado{grid-template-columns:1fr}.app.sinPal .pal{max-height:0;min-height:0}
+header{flex-wrap:wrap;row-gap:8px}header .sp{display:none}#bPanel{display:none}.app.sinLado .side>:not(#bPanel){display:block}.app.sinLado .side{padding:8px 14px 18px}.app.sinLado #bPanel{height:36px;width:auto;padding:0 12px;writing-mode:horizontal-tb}}
+@media(max-width:600px){header h1{flex:1 0 calc(100% - 120px);order:-2;font-size:17px;white-space:normal;line-height:1.2}#segIdioma{order:-1}header .btn{padding:6px 9px;font-size:14px}
+.lupa{position:fixed;left:8px!important;right:8px!important;top:auto!important;bottom:8px;width:auto!important;max-height:45vh}
+.stage.anal .toast,.toast{top:8px;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <h1>Kit de Construcción de Armaduras</h1><span class="sub">Estática de armaduras planas: construcción, cuerpos libres y análisis</span>
+  <span class="sp"></span>
+  <div class="modo" role="group" aria-label="Modo"><button id="mConst" aria-pressed="true">Construir</button><button id="mAnal" aria-pressed="false">Analizar</button></div>
+  <select id="ejemplo" class="btn" aria-label="Plantillas">
+    <option value="">Plantillas…</option>
+    <optgroup label="Techo"><option value="techo-pratt">Pratt</option><option value="techo-howe">Howe</option><option value="techo-fink">Fink</option></optgroup>
+    <optgroup label="Puente"><option value="puente-pratt">Pratt</option><option value="puente-howe">Howe</option><option value="puente-warren">Warren</option><option value="puente-k">K</option></optgroup>
+    <optgroup label="Otros"><option value="voladizo">Voladizo</option></optgroup>
+  </select>
+  <div class="seg" id="segIdioma" role="group" aria-label="Idioma"><button id="lES" lang="es" title="Español">ES</button><button id="lEN" lang="en" title="English">EN</button></div>
+  <button class="btn icon" id="bGuia" title="Guía rápida" aria-label="Guía rápida">?</button>
+  <button class="btn" id="bCopiar">Copiar diseño</button>
+  <button class="btn" id="bAbrir">Abrir diseño</button>
+</header>
+
+<nav class="pal" id="pal" aria-label="Paleta">
+  <h2>Barras</h2>
+  <div class="item" data-k="h" tabindex="0"><svg viewBox="0 0 96 40"><line x1="12" y1="20" x2="84" y2="20" stroke="var(--steel)" stroke-width="8" stroke-linecap="round"/><circle cx="12" cy="20" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="84" cy="20" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg><span>Barra horizontal</span></div>
+  <div class="item" data-k="v" tabindex="0"><svg viewBox="0 0 96 40"><line x1="48" y1="4" x2="48" y2="36" stroke="var(--steel)" stroke-width="8" stroke-linecap="round"/><circle cx="48" cy="5" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="48" cy="35" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg><span>Barra vertical</span></div>
+  <div class="item" data-k="i" tabindex="0"><svg viewBox="0 0 96 40"><line x1="22" y1="35" x2="74" y2="5" stroke="var(--steel)" stroke-width="8" stroke-linecap="round"/><circle cx="22" cy="35" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="74" cy="5" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg><span>Barra inclinada</span></div>
+  <h2>Apoyos y cargas</h2>
+  <div class="item" data-k="pin" tabindex="0"><svg viewBox="0 0 96 40"><path d="M48 8 L34 30 H62 Z" fill="var(--grid)" stroke="var(--ink2)" stroke-width="1.5"/><line x1="28" y1="32" x2="68" y2="32" stroke="var(--ink2)" stroke-width="1.5"/><circle cx="48" cy="8" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg><span>Apoyo articulado</span></div>
+  <div class="item" data-k="roller" tabindex="0"><svg viewBox="0 0 96 40"><path d="M48 8 L36 25 H60 Z" fill="var(--grid)" stroke="var(--ink2)" stroke-width="1.5"/><circle cx="40" cy="29" r="3" fill="var(--paper)" stroke="var(--ink2)"/><circle cx="48" cy="29" r="3" fill="var(--paper)" stroke="var(--ink2)"/><circle cx="56" cy="29" r="3" fill="var(--paper)" stroke="var(--ink2)"/><line x1="28" y1="33" x2="68" y2="33" stroke="var(--ink2)" stroke-width="1.5"/><circle cx="48" cy="8" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg><span>Apoyo de rodillo</span></div>
+  <div class="item" data-k="load" tabindex="0"><svg viewBox="0 0 96 40"><line x1="48" y1="3" x2="48" y2="27" stroke="var(--load)" stroke-width="2.5"/><path d="M41 25 L48 36 L55 25 Z" fill="var(--load)"/></svg><span>Carga</span></div>
+  <p class="muted" style="margin:6px 4px">Arrastra al lienzo o haz clic para colocar al centro.</p>
+</nav>
+
+<main class="stage" id="stage">
+  <svg id="cv" aria-label="Lienzo de construcción"></svg>
+  <div class="hud">
+    <button class="btn icon" id="zMenos" title="Alejar" aria-label="Alejar">−</button>
+    <button class="btn icon" id="zMas" title="Acercar" aria-label="Acercar">+</button>
+    <button class="btn" id="bEncuadrar" title="Ver la armadura completa">Encuadrar</button>
+    <button class="btn" id="bDeshacer" title="Deshacer (Ctrl+Z)">↶ Deshacer</button>
+    <button class="btn" id="bReiniciar">Reiniciar</button>
+    <button class="btn" id="bResolver" hidden title="Paso 1: calcula las reacciones de la armadura">▶ Determinar reacciones</button>
+    <div class="seg" id="segVista" role="group" aria-label="Vista" hidden><button id="vSup" aria-pressed="false" title="Ver lo que se supuso antes de resolver">Supuesto</button><button id="vRes" aria-pressed="true" title="Ver los valores resueltos">Resuelto</button></div>
+    <span class="mlbl" id="mLbl" hidden>Método:</span>
+    <button class="btn metodo" id="bNodos" hidden aria-pressed="false" title="Paso 2, método de los nodos: todas las fuerzas"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M5.7 10.3 1.5 14.5M11.2 8h3.3M6.05 5.47 3 1.5"/><circle cx="8" cy="8" r="3.2"/></svg>Nodos</button>
+    <button class="btn metodo" id="bSierra" hidden aria-pressed="false" title="Paso 2, método de secciones: corta la armadura para hallar barras en particular">✂ Secciones</button>
+    <button class="btn metodo" id="bMovil" hidden aria-pressed="false" title="Un vehículo recorre el tablero: fuerzas en vivo y líneas de influencia">🚚 Carga móvil</button>
+  </div>
+  <div class="acciones" id="acciones" hidden>
+    <div class="agarre" id="accAsa" title="Arrastra para mover esta barra"><svg viewBox="0 0 14 20" width="14" height="22" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></g></svg></div>
+    <button class="acc" id="aCortar" title="Desconectar (separar de la estructura)"><span class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 16 18 3M15.8 16 6 3"/></svg></span><span id="aCortarT">Desconectar</span></button>
+    <button class="acc" id="aUnir" title="Crear un nodo (perno) en el cruce de las dos barras"><span class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/><circle cx="12" cy="12" r="3.2" fill="var(--paper)"/></svg></span><span>Unir en el cruce</span></button>
+    <button class="acc" id="aDup" title="Crea una copia de la barra con las mismas medidas, para ensamblarla"><span class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></span><span>Duplicar</span></button>
+    <button class="acc" id="aAjus" title="Recorta o extiende la barra hasta las barras que cruza y la une ahí"><span class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 5h18M3 19h18"/><path d="M12 5v14" stroke-width="2.6"/><circle cx="12" cy="5" r="2.2" fill="var(--paper)"/><circle cx="12" cy="19" r="2.2" fill="var(--paper)"/></svg></span><span>Ajustar a las barras</span></button>
+    <button class="acc" id="aInv" title="Invertir la inclinación: / ↔ \"><span class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 19 9.5 5"/><path d="M20.5 19 14.5 5" stroke-dasharray="2.6 2.6"/><path d="M10.5 12h3"/><path d="M12.6 10.6 14 12l-1.4 1.4"/></svg></span><span>Invertir / \</span></button>
+    <button class="acc" id="aRotar" title="Girar el apoyo 90° en sentido horario"><span class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></span><span>Girar 90°</span></button>
+    <button class="acc del" id="aBorrar" title="Eliminar (Supr)"><span class="c"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span>Eliminar</span></button>
+  </div>
+  <div class="lupa" id="lupa" hidden aria-live="polite"></div>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<aside class="side">
+  <button id="bPanel" title="Ocultar el panel para ver la armadura más grande" aria-label="Ocultar panel">›</button>
+  <details class="box sec" id="sMostrar"><summary>Mostrar</summary>
+    <label class="chk"><input type="checkbox" id="oReac"> <span id="oReacT">Reacciones (supuestas)</span></label>
+    <label class="chk"><input type="checkbox" id="oCot"> Cotas</label>
+    <label class="chk"><input type="checkbox" id="oEtq" checked> Etiquetas de nodos</label>
+    <label class="chk"><input type="checkbox" id="oFza" checked> Fuerzas en las barras</label>
+    <label class="chk" title="Fuerza que cada barra ejerce sobre sus nodos: flechas hacia la barra, tensión; hacia el nodo, compresión"><input type="checkbox" id="oFle"> Sentido de las fuerzas internas</label>
+    <label class="chk"><input type="checkbox" id="oLon" checked> Longitudes</label>
+    <label class="chk"><input type="checkbox" id="oAng" checked> Ángulos de las cargas</label>
+    <label class="chk"><input type="checkbox" id="oGrid" checked> Cuadrícula y ajuste</label>
+    <label class="chk"><input type="checkbox" id="oGuia" checked> Guías de alineación</label>
+    <label class="ed" style="display:block;margin-top:6px"><label style="grid-template-columns:110px 1fr"><span>Paso de cuadrícula</span>
+      <select id="oPaso"><option value="0.01">0.01</option><option value="0.05">0.05</option><option value="0.1">0.1</option><option value="0.25">0.25</option><option value="0.5" selected>0.5</option><option value="1">1</option></select></label>
+      <label style="grid-template-columns:110px 1fr"><span>Unidades</span>
+      <select id="oUni"><option value="si">m · kN</option><option value="us">ft · lb</option><option value="kip">ft · kips</option></select></label></label>
+  </details>
+
+  <details class="box sec" id="sConteo"><summary>Conteo <span class="resu" id="rConteo"></span></summary>
+    <div class="count"><div><b id="cN">0</b><small>nodos n</small></div><div><b id="cM">0</b><small>barras m</small></div><div><b id="cR">0</b><small>reacciones r</small></div></div>
+    <div class="eq" id="cEq">m + r = 0 · 2n = 0</div>
+    <div class="status" id="cSt">Arrastra una barra para empezar.</div>
+  </details>
+
+  <details class="box ed sec" id="tplBox" hidden><summary>Plantilla: <span id="tplNom"></span></summary>
+    <label><span>Carga típica P</span><input id="tplP" value="10" inputmode="decimal"><span class="u" id="tplU">kN</span></label>
+    <p class="muted" id="tplTxt" style="margin:4px 0 8px"></p>
+    <button class="btn" id="tplBtn">Cargas típicas</button>
+  </details>
+
+  <details class="box ed sec" id="sEditor"><summary><span id="tEditor">Selección</span> <span class="resu" id="rEditor"></span></summary><div id="editor"><p class="muted">Haz clic en una barra, un nodo, un apoyo o una carga para editarlo.</p></div></details>
+
+  <details class="box sec" id="sGuiaC"><summary>Guía de construcción</summary>
+    <ol class="steps" id="guia"></ol>
+    <p class="muted" style="margin:8px 0 0">Arrastra un nodo para moverlo; las barras horizontales y verticales conservan su dirección. Arrastra el cuerpo de una barra para mover toda la armadura.</p>
+  </details>
+</aside>
+</div>
+
+<div id="guiaOv" hidden><div id="guiaHueco"></div><div id="guiaGlobo" role="dialog" aria-modal="true" aria-labelledby="guiaTit">
+  <h3 id="guiaTit" style="margin:0 0 4px;font-size:16px"></h3><p id="guiaTxt" style="margin:0 0 12px;font-size:14.5px"></p>
+  <div style="display:flex;align-items:center;gap:6px"><span id="guiaPts" style="flex:1;color:var(--ink2);font-size:13px"></span>
+  <button class="btn" id="guiaSalta">Saltar</button><button class="btn" id="guiaAnt">Anterior</button><button class="btn" id="guiaSig" style="border-color:var(--acc);background:var(--acc);color:#fff">Siguiente</button></div></div></div>
+<dialog id="dlg"><h2 style="font-size:17px;margin:4px 0 8px" id="dlgT">Diseño</h2><textarea id="dlgTx" spellcheck="false"></textarea>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" id="dlgCancel">Cerrar</button><button class="btn" id="dlgOk">Abrir</button></div></dialog>
+
+<script src="ingles.js"></script>
+<script>
+{
+
+// ======================================================================
+// 1.- STATE, DATA AND TEXTS
+// ======================================================================
+const NS = "http://www.w3.org/2000/svg";
+const cv = document.getElementById("cv");
+const $ = id => document.getElementById(id);
+const EPS = 1e-9;
+const MAX_N = 20, MAX_M = 40;
+// Interface texts are written in Spanish and go through T(); ING holds their English translation.
+let idioma = "es";
+try { idioma = localStorage.getItem("kitIdioma") || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"); } catch (e) {}
+const ING = window.ING_EN || {};
+function T(a, ...v) {
+  if (Array.isArray(a) && a.raw) {
+    const clave = a.reduce((s, p, i) => s + (i ? `{${i - 1}}` : "") + p, ""), en = idioma === "en" && ING[clave];
+    return en ? en.replace(/\{(\d+)(\^?)\}/g, (_, i, m) => m ? String(v[+i]).replace(/^./, c => c.toUpperCase()) : v[+i]) : a.reduce((s, p, i) => s + (i ? v[i - 1] : "") + p, "");
+  }
+  return idioma === "en" && ING[a] !== undefined ? ING[a] : a;
+}
+let S = {nodes: [], bars: [], sup: [], loads: [], seq: 1};
+let view = {k: 70, ox: 160, oy: 0};
+let sel = null;
+let modo = "construir";
+let lupa = null;
+let verEc = true;
+let verPol = false;
+let verTri = true;
+let hist = [];
+const opt = () => ({fle: $("oFle").checked, fza: $("oFza").checked, ang: $("oAng").checked, cot: $("oCot").checked, reac: $("oReac").checked, etq: $("oEtq").checked, lon: $("oLon").checked, grid: $("oGrid").checked,
+  guia: $("oGuia").checked, paso: +$("oPaso").value, uni: $("oUni").value});
+const UL = () => opt().uni === "si" ? "m" : "ft";
+const UF = v => {
+  const u = ({si: "kN", us: "lb", kip: "kips"})[opt().uni] || "kN";
+  return u === "kips" && v !== undefined && Math.abs(Math.abs(v) - 1) < 1e-9 ? "kip" : u;
+};
+
+const snapshot = () => JSON.stringify(S);
+function guardar() { hist.push(snapshot()); if (hist.length > 80) hist.shift(); }
+function deshacer() { if (!hist.length) return toast(T("Nada que deshacer")); S = JSON.parse(hist.pop()); sel = null; sec = null; draw(); }
+
+const node = id => S.nodes.find(n => n.id === id);
+const barsAt = id => S.bars.filter(b => b.a === id || b.b === id);
+const other = (b, id) => b.a === id ? b.b : b.a;
+const fmt = v => {
+  const r = Math.round(v * 1000) / 1000, [i, d] = (Object.is(r, -0) ? 0 : r).toLocaleString("es", {maximumFractionDigits: 3, useGrouping: false}).split(",");
+  const ig = i.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
+  return d ? ig + (idioma === "en" ? "." : ",") + d : ig;
+};
+const snapV = v => { const p = opt().paso; return opt().grid ? Math.round(Math.round(v / p) * p * 1e6) / 1e6 : Math.round(v * 1000) / 1000; };
+
+function nuevoNombre() {
+  const usados = new Set(S.nodes.map(n => n.name));
+  for (let i = 0; i < 702; i++) {
+    const s = i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + i % 26);
+    if (!usados.has(s)) return s;
+  }
+  return "N" + S.seq;
+}
+function addNode(x, y) { const n = {id: S.seq++, x, y, name: nuevoNombre()}; S.nodes.push(n); return n; }
+function clasificar(b) {
+  const A = node(b.a), B = node(b.b);
+  return Math.abs(A.y - B.y) < EPS ? "h" : Math.abs(A.x - B.x) < EPS ? "v" : "i";
+}
+
+// ======================================================================
+// 2.- VIEW: COORDINATES AND FRAMING
+// ======================================================================
+function W() { return cv.clientWidth; } function H() { return cv.clientHeight; }
+const sx = x => view.ox + x * view.k, sy = y => view.oy - y * view.k;
+const wx = px => (px - view.ox) / view.k, wy = py => (view.oy - py) / view.k;
+function encuadrar(margenDer = 0) {
+  if (!S.nodes.length) { view.k = 70; view.ox = 80; view.oy = H() - 90; return; }
+  if (W() < 1000) margenDer = Math.min(margenDer, W() < 640 ? 0 : W() * .25);
+  const Wd = W() - margenDer;
+  const xs = S.nodes.map(n => n.x), ys = S.nodes.map(n => n.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  view.k = Math.max(12, Math.min(140, Math.min((Wd - 280) / Math.max(x1 - x0, 1), (H() - 240) / Math.max(y1 - y0, 1))));
+  view.ox = (Wd - (x1 - x0) * view.k) / 2 - x0 * view.k;
+  view.oy = (H() + (y1 - y0) * view.k) / 2 + y0 * view.k + 20;
+}
+
+// ======================================================================
+// 3.- TRUSS DRAWING
+// ======================================================================
+function el(tag, at, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in at) e.setAttribute(k, at[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+let guias = [];
+let imanes = null;
+let imanBarra = null;
+
+function draw() {
+  if (sol && (modo !== "analizar" || sol.firma !== datosMotor())) sol = null;
+  renderLupa();
+  cv.innerHTML = "";
+  const o = opt();
+  const g0 = el("g", {}, cv);
+  if (o.grid) {
+    const p = o.paso, x0 = Math.floor(wx(0) / p) * p, x1 = wx(W()), y0 = Math.floor(wy(H()) / p) * p, y1 = wy(0);
+    if (p * view.k > 7) {
+      let d = "";
+      for (let x = x0; x <= x1; x += p) d += `M${sx(x)} 0V${H()}`;
+      for (let y = y0; y <= y1; y += p) d += `M0 ${sy(y)}H${W()}`;
+      el("path", {d, stroke: "var(--grid)", "stroke-width": 1}, g0);
+    }
+    let d2 = "";
+    for (let x = Math.floor(wx(0)); x <= x1; x++) d2 += `M${sx(x)} 0V${H()}`;
+    for (let y = Math.floor(wy(H())); y <= y1; y++) d2 += `M0 ${sy(y)}H${W()}`;
+    el("path", {d: d2, stroke: "var(--grid2)", "stroke-width": 1, opacity: .6}, g0);
+  }
+  if (movilOn) siluetaVehiculo(g0);
+  for (const gd of guias) {
+    el("line", Object.assign(gd.v !== undefined ? {x1: sx(gd.v), y1: 0, x2: sx(gd.v), y2: H()} : {x1: 0, y1: sy(gd.h), x2: W(), y2: sy(gd.h)},
+       {stroke: "var(--acc)", "stroke-width": 1.2, "stroke-dasharray": "5 4"}), g0);
+  }
+  const sup2 = superpuestas();
+  const gb = el("g", {}, cv), gs = el("g", {}, cv), gn = el("g", {}, cv), gl = el("g", {}, cv), gt = el("g", {"pointer-events": "none"}, cv);
+  const r = Math.max(5, Math.min(9, view.k * .09));
+
+  for (const b of S.bars) {
+    const A = node(b.a), B = node(b.b), on = sel && sel.t === "bar" && sel.id === b.id;
+    const w = Math.max(6, Math.min(13, view.k * .13));
+    const g = el("g", {"data-t": "bar", "data-id": b.id, style: "cursor:move"}, gb);
+    if (apagado(b.a) && apagado(b.b)) g.setAttribute("opacity", .22);
+    el("line", {x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y), stroke: "transparent", "stroke-width": w + 14, "stroke-linecap": "round"}, g);
+    if (on) el("line", {x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y), stroke: "var(--acc)", "stroke-width": w + 7, "stroke-linecap": "round", opacity: .55}, g);
+    const fb = fuerzaBarra(b.id), cero = fb && Math.abs(fb.valor) < 1e-9;
+    if (hlBarra === b.id) el("line", {x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y), stroke: "var(--ink)", "stroke-width": w + 8, "stroke-linecap": "round", opacity: .18}, g);
+    if (fb) el("line", {x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y), stroke: cero ? "var(--ink2)" : fb.valor > 0 ? "var(--ten)" : "var(--com)",
+      "stroke-width": cero ? w * .45 : w, "stroke-linecap": cero ? "butt" : "round", "stroke-dasharray": cero ? "7 5" : null}, g);
+    else {
+    el("line", {x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y), stroke: sup2.has(b.id) ? "var(--bad)" : "var(--steel)", "stroke-width": w, "stroke-linecap": "round"}, g);
+    el("line", {x1: sx(A.x), y1: sy(A.y) - w * .22, x2: sx(B.x), y2: sy(B.y) - w * .22, stroke: "var(--steelhi)", "stroke-width": w * .22, "stroke-linecap": "round", opacity: .7}, g);
+    }
+    if (fb && o.fle && !cero) {
+      const Lp = Math.hypot(sx(B.x) - sx(A.x), sy(B.y) - sy(A.y)), ux = (sx(B.x) - sx(A.x)) / Lp, uy = (sy(B.y) - sy(A.y)) / Lp;
+      const len = Math.min(26, Lp * .18), d0 = r + 5;
+      for (const [X0, Y0, sgn] of [[sx(A.x), sy(A.y), 1], [sx(B.x), sy(B.y), -1]]) {
+        const vx = ux * sgn, vy = uy * sgn, n0 = [X0 + vx * d0, Y0 + vy * d0], n1 = [X0 + vx * (d0 + len), Y0 + vy * (d0 + len)];
+        const [t, h] = fb.valor > 0 ? [n0, n1] : [n1, n0], ax = h[0] - t[0], ay = h[1] - t[1], L = Math.hypot(ax, ay), ex = ax / L, ey = ay / L;
+        el("line", {x1: t[0], y1: t[1], x2: h[0] - ex * 6, y2: h[1] - ey * 6, stroke: "var(--ink)", "stroke-width": 2.2, "pointer-events": "none"}, g);
+        el("path", {d: `M${h[0]} ${h[1]} L${h[0] - ex * 9 - ey * 4.5} ${h[1] - ey * 9 + ex * 4.5} L${h[0] - ex * 9 + ey * 4.5} ${h[1] - ey * 9 - ex * 4.5} Z`, fill: "var(--ink)", "pointer-events": "none"}, g);
+      }
+    }
+    if (fb && o.fza) {
+      const tx = cero ? "0" : `${fmt(Math.abs(fb.valor))} ${UF(Math.abs(fb.valor))} ${fb.valor > 0 ? "T" : "C"}`;
+      if (Math.hypot(sx(B.x) - sx(A.x), sy(B.y) - sy(A.y)) >= tx.length * 7 + 26) {
+        let ang = Math.atan2(-(sy(B.y) - sy(A.y)), sx(B.x) - sx(A.x)) * 180 / Math.PI;
+        if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+        const mx = (sx(A.x) + sx(B.x)) / 2, my = (sy(A.y) + sy(B.y)) / 2, nx = Math.sin(ang * Math.PI / 180), ny = Math.cos(ang * Math.PI / 180);
+        const px = mx + nx * (w / 2 + 11), py = my + ny * (w / 2 + 11);
+        const t = el("text", {x: px, y: py, transform: `rotate(${-ang} ${px} ${py})`, "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 12.5, "font-weight": 700,
+          fill: "var(--ink)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 3, opacity: apagado(b.a) && apagado(b.b) ? .3 : 1}, gt);
+        t.textContent = tx;
+      }
+    }
+    if (sierraOn && sec && !sec.err) {
+      const c = sec.cortes.find(x => x.id === b.id);
+      if (sec.lado === null && !c) el("line", {x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y), stroke: sec.comp.get(b.a) ? "var(--ink2)" : "var(--acc)", "stroke-width": w + 8, "stroke-linecap": "round", opacity: .28}, g);
+      if (c && sec.lado !== null) { const fuera = sec.comp.get(b.a) === sec.lado ? B : A;
+        el("line", {x1: sx(c.I[0]), y1: sy(c.I[1]), x2: sx(fuera.x), y2: sy(fuera.y), stroke: "var(--paper)", "stroke-width": w + 2, opacity: .75}, g); }
+    }
+    if (o.lon && !(fb && o.fza) && Math.hypot(sx(B.x) - sx(A.x), sy(B.y) - sy(A.y)) >= `${fmt(Math.hypot(B.x - A.x, B.y - A.y))} ${UL()}`.length * 7 + 34) {
+      const L = Math.hypot(B.x - A.x, B.y - A.y);
+      let ang = Math.atan2(-(sy(B.y) - sy(A.y)), sx(B.x) - sx(A.x)) * 180 / Math.PI;
+      if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      const mx = (sx(A.x) + sx(B.x)) / 2, my = (sy(A.y) + sy(B.y)) / 2;
+      const nx = -Math.sin(ang * Math.PI / 180), ny = -Math.cos(ang * Math.PI / 180);
+      const t = el("text", {x: mx + nx * (w / 2 + 11), y: my + ny * (w / 2 + 11), transform: `rotate(${-ang} ${mx + nx * (w / 2 + 11)} ${my + ny * (w / 2 + 11)})`,
+        "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 12, fill: "var(--ink2)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 3}, gt);
+      t.textContent = `${fmt(L)} ${UL()}`;
+    }
+  }
+  for (const s of S.sup) {
+    const N = node(s.node); if (!N) continue;
+    const on = sel && sel.t === "sup" && sel.id === s.id;
+    const g = el("g", {"data-t": "sup", "data-id": s.id, "data-ext": 1, transform: `translate(${sx(N.x)} ${sy(N.y)}) rotate(${-(s.ang || 0)})`, style: "cursor:pointer"}, gs);
+    if (apagado(s.node)) g.setAttribute("opacity", .22);
+    const h = Math.max(22, Math.min(32, view.k * .32));
+    el("path", {d: `M0 0 L${-h * .62} ${h} H${h * .62} Z`, fill: on ? "var(--acc)" : "var(--grid)", "fill-opacity": on ? .35 : 1, stroke: "var(--ink2)", "stroke-width": 1.5}, g);
+    if (s.type === "roller") {
+      for (const k of [-.38, 0, .38]) el("circle", {cx: k * h, cy: h + h * .17, r: h * .15, fill: "var(--paper)", stroke: "var(--ink2)", "stroke-width": 1.2}, g);
+      el("line", {x1: -h * .95, y1: h + h * .36, x2: h * .95, y2: h + h * .36, stroke: "var(--ink2)", "stroke-width": 1.6}, g);
+    } else {
+      el("line", {x1: -h * .95, y1: h, x2: h * .95, y2: h, stroke: "var(--ink2)", "stroke-width": 1.6}, g);
+      for (let i = -3; i <= 3; i++) el("line", {x1: i * h * .26, y1: h, x2: i * h * .26 - h * .18, y2: h + h * .2, stroke: "var(--ink2)", "stroke-width": 1}, g);
+    }
+  }
+  if (imanBarra) { const b = S.bars.find(x => x.id === imanBarra); if (b) { const A = node(b.a), B = node(b.b);
+    el("line", {x1: sx(A.x), y1: sy(A.y), x2: sx(B.x), y2: sy(B.y), stroke: "var(--acc)", "stroke-width": 3, "stroke-dasharray": "6 5", opacity: .9}, gn); } }
+  for (const c of cruces()) {
+    const on = sel && sel.t === "cruce" && sel.b1 === c.b1 && sel.b2 === c.b2;
+    const g = el("g", {"data-t": "cruce", "data-b1": c.b1, "data-b2": c.b2, style: "cursor:pointer"}, gn);
+    el("title", {}, g).textContent = T("Cruce sin unión: las barras pasan una sobre otra. Selecciónalo para unirlas con un perno.");
+    el("circle", {cx: sx(c.x), cy: sy(c.y), r: 16, fill: "transparent"}, g);
+    el("circle", {cx: sx(c.x), cy: sy(c.y), r: 9, fill: on ? "var(--acc)" : "var(--paper)", "fill-opacity": on ? .25 : .85,
+      stroke: on ? "var(--acc)" : "var(--ink2)", "stroke-width": 1.4, "stroke-dasharray": "3 2.5"}, g);
+  }
+  for (const n of S.nodes) {
+    const libre = barsAt(n.id).length <= 1 && !S.sup.some(s => s.node === n.id);
+    const on = sel && sel.t === "node" && sel.id === n.id;
+    const g = el("g", {"data-t": "node", "data-id": n.id, style: "cursor:grab"}, gn);
+    if (apagado(n.id)) g.setAttribute("opacity", .22);
+    if (libre) el("title", {}, g).textContent = T`Nodo ${n.name}: extremo suelto (una sola barra y sin apoyo)`;
+    el("circle", {cx: sx(n.x), cy: sy(n.y), r: r + 9, fill: "transparent"}, g);
+    if (imanes === n.id) el("circle", {cx: sx(n.x), cy: sy(n.y), r: r + 7, fill: "none", stroke: "var(--acc)", "stroke-width": 2, "stroke-dasharray": "4 3"}, g);
+    el("circle", {cx: sx(n.x), cy: sy(n.y), r, fill: on ? "var(--acc)" : "var(--paper)", stroke: libre ? "var(--bad)" : "var(--ink)", "stroke-width": libre ? 2.4 : 1.8}, g);
+    if (o.etq) {
+      const t = el("text", {opacity: apagado(n.id) ? .3 : 1, x: sx(n.x) - r - 4, y: sy(n.y) - r - 5, "text-anchor": "end", "font-size": 15, "font-weight": 700, fill: "var(--ink)",
+        "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 4}, gt);
+      t.textContent = n.name;
+    }
+  }
+  if (movilOn) dibujarVehiculo(el("g", {}, gl));
+  for (const L of S.loads) {
+    if (movilOn) break;
+    const N = node(L.node); if (!N) continue;
+    const on = sel && sel.t === "load" && sel.id === L.id, sale = L.pos === "sale";
+    const a = L.ang * Math.PI / 180, len = Math.max(42, Math.min(80, view.k * .9));
+    const ux = Math.cos(a), uy = -Math.sin(a);
+    let x1, y1, x2, y2;
+    if (sale) { x1 = sx(N.x) + ux * (r + 3); y1 = sy(N.y) + uy * (r + 3); x2 = x1 + ux * len; y2 = y1 + uy * len; }
+    else { x2 = sx(N.x) - ux * (r + 3); y2 = sy(N.y) - uy * (r + 3); x1 = x2 - ux * len; y1 = y2 - uy * len; }
+    const g = el("g", {"data-t": "load", "data-id": L.id, "data-ext": 1, style: modo === "construir" ? "cursor:grab" : "cursor:pointer"}, gl);
+    if (modo === "construir") el("title", {}, g).textContent = T("Arrastra la flecha para girar la carga");
+    if (apagado(L.node)) g.setAttribute("opacity", .22);
+    el("line", {x1, y1, x2, y2, stroke: "transparent", "stroke-width": 18}, g);
+    const col = on ? "var(--acc)" : "var(--load)";
+    el("line", {x1, y1, x2: x2 - ux * 10, y2: y2 - uy * 10, stroke: col, "stroke-width": 2.6}, g);
+    el("path", {d: `M${x2} ${y2} L${x2 - ux * 13 - uy * 6} ${y2 - uy * 13 + ux * 6} L${x2 - ux * 13 + uy * 6} ${y2 - uy * 13 - ux * 6} Z`, fill: col}, g);
+    const tx = sale ? x2 + ux * 9 : x1 - ux * 8, ty = sale ? y2 + uy * 9 : y1 - uy * 8;
+    const vert = Math.abs(ux) < .3, dirTxt = sale ? ux : -ux;
+    const t = el("text", {"data-ext": 1, x: tx + (vert ? 8 : 0), y: ty + (vert && sale ? -4 : 0), "text-anchor": vert ? "start" : (dirTxt > 0 ? "start" : "end"),
+      "dominant-baseline": "middle", "font-size": 13, fill: "var(--ink)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 3, opacity: apagado(L.node) ? .3 : 1}, gt);
+    t.textContent = `${fmt(L.mag)} ${UF(L.mag)}`;
+    if (o.ang) anguloCarga(gl, L, N, sale ? [ux, uy] : [-ux, -uy], r, col);
+  }
+  if (o.reac) dibujarReacciones(gl, gt);
+  if (o.reac && modo === "analizar" && S.sup.length && !sierraOn) {
+    const O = puntoMomentos(), X = sx(O.x), Y = sy(O.y);
+    el("circle", {cx: X, cy: Y, r: 15, fill: "none", stroke: "var(--reacT)", "stroke-width": 1.6, "stroke-dasharray": "3 3"}, gt);
+  }
+  if (modo === "construir") {
+    let bp = null;
+    if (sel && sel.t === "bar") bp = S.bars.find(x => x.id === sel.id);
+    else if (drag && drag.t === "node") bp = barsAt(drag.id).find(q => { const p = pivoteDe(q); return p && p.F === drag.id; });
+    if (bp && pivoteDe(bp)) dibujarPivote(g0, gt, bp);
+  }
+  if (o.cot) dibujarCotas(el("g", {}, gt));
+  if (modo === "analizar" && sierraOn) dibujarSierra(el("g", {"pointer-events": "none"}, gt));
+  $("oReacT").textContent = movilOn ? T("Reacciones (carga móvil)") : resuelto() ? T("Reacciones (resueltas)") : T("Reacciones (supuestas)");
+  $("segVista").hidden = !(modo === "analizar" && sol && sol.res.ok);
+  $("vSup").setAttribute("aria-pressed", verSupuesto); $("vRes").setAttribute("aria-pressed", !verSupuesto);
+  const listas = !!(sol && sol.res.ok);
+  for (const [id, m] of [["bNodos", "nodos"], ["bSierra", "secciones"]]) { $(id).hidden = modo !== "analizar" || movilOn; $(id).disabled = !listas; $(id).setAttribute("aria-pressed", metodo === m); }
+  $("bResolver").hidden = modo !== "analizar" || movilOn; $("mLbl").hidden = modo !== "analizar" || movilOn;
+  $("bMovil").hidden = modo !== "analizar"; $("bMovil").setAttribute("aria-pressed", movilOn);
+  if (movilOn) $("segVista").hidden = true;
+  $("bDeshacer").hidden = $("bReiniciar").hidden = modo === "analizar";
+  $("bResolver").setAttribute("aria-busy", !!pedido); $("bResolver").textContent = pedido ? (motorEstado === "cargando" ? T("Preparando…") : T("Resolviendo…")) : sol ? T("✓ Reacciones") : T("▶ Determinar reacciones");
+  if (modo === "analizar" && lupa && node(lupa)) {
+    const N = node(lupa), R = cv.getBoundingClientRect(), B = $("lupa").getBoundingClientRect();
+    el("circle", {cx: sx(N.x), cy: sy(N.y), r: Math.max(26, view.k * .35), fill: "none", stroke: "var(--acc)", "stroke-width": 2, "stroke-dasharray": "6 4"}, gt);
+    el("line", {x1: sx(N.x), y1: sy(N.y), x2: (B.left + B.right) / 2 < R.left + sx(N.x) ? B.right - R.left : B.left - R.left, y2: Math.max(B.top - R.top + 20, Math.min(B.bottom - R.top - 20, sy(N.y))), stroke: "var(--acc)", "stroke-width": 1.2, "stroke-dasharray": "4 4", opacity: .8}, g0);
+  }
+  contar(); editor(); guia(); barraAcciones(); panelPlantilla();
+  for (const it of document.querySelectorAll(".item")) if (modo === "analizar") it.classList.add("off");
+}
+
+function sobreBarra(N, b) {
+  const A = node(b.a), B = node(b.b), ux = B.x - A.x, uy = B.y - A.y, L2 = ux * ux + uy * uy;
+  const t = ((N.x - A.x) * ux + (N.y - A.y) * uy) / L2, d = Math.abs((N.x - A.x) * uy - (N.y - A.y) * ux) / Math.sqrt(L2);
+  return t > 1e-6 && t < 1 - 1e-6 && d < 1e-5;
+}
+
+// ======================================================================
+// 4.- DIMENSIONS
+// ======================================================================
+function dibujarCotas(g) {
+  const nodos = S.nodes.filter(n => !n.cruce);
+  if (nodos.length < 2) return;
+  const o = opt(), xs = nodos.map(n => n.x), ys = nodos.map(n => n.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const TOL = 0.01;
+  const uniq = a => { const o = []; for (const v of [...a].sort((p, q) => p - q)) if (!o.length || v - o[o.length - 1] > TOL) o.push(v); return o; };
+  const h = Math.max(22, Math.min(32, view.k * .32)), Lp = Math.max(46, Math.min(70, view.k * .8));
+  const col = "var(--ink2)";
+  const flecha = (x, y, ux, uy) => el("path", {d: `M${x} ${y} L${x - ux * 7 - uy * 2.6} ${y - uy * 7 + ux * 2.6} L${x - ux * 7 + uy * 2.6} ${y - uy * 7 - ux * 2.6} Z`, fill: col}, g);
+  const cabe = (px, txt) => Math.abs(px) >= txt.length * 7 + 10;
+  const rotulo = (x, y, txt, rot) => {
+    const t = el("text", {x, y, "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 12.5, fill: "var(--ink)",
+      "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 4, transform: rot ? `rotate(-90 ${x} ${y})` : ""}, g);
+    t.textContent = txt;
+  };
+  function cadenaH(vals, yRef, Yl, arriba) {
+    if (vals.length < 2) return;
+    for (const [v, yn] of vals.map(v => [v, yRef(v)])) {
+      const X = sx(v), Yn = sy(yn);
+      el("line", {x1: X, y1: arriba ? Yn - 8 : Yn + 8, x2: X, y2: arriba ? Yl - 6 : Yl + 6, stroke: col, "stroke-width": .8}, g);
+    }
+    for (let i = 0; i + 1 < vals.length; i++) {
+      const a = sx(vals[i]), b = sx(vals[i + 1]), d = vals[i + 1] - vals[i];
+      el("line", {x1: a, y1: Yl, x2: b, y2: Yl, stroke: col, "stroke-width": .9}, g);
+      flecha(a, Yl, -1, 0); flecha(b, Yl, 1, 0);
+      const txt = `${fmt(d)} ${UL()}`;
+      if (cabe(b - a, txt)) rotulo((a + b) / 2, Yl, txt);
+    }
+  }
+  const sup = nodos.filter(n => Math.abs(n.y - y1) < TOL), resto = nodos.filter(n => Math.abs(n.y - y1) >= TOL);
+  const cTop = uniq([x0, x1, ...sup.map(n => n.x)]), cBot = uniq([x0, x1, ...resto.map(n => n.x)]);
+  const hayReacV = o.reac && S.sup.length;
+  if (y1 > y0 && cTop.length > 2 || (resto.length === 0 && cTop.length >= 2)) {
+    const yLow = v => { const m = nodos.filter(n => Math.abs(n.x - v) < TOL); return m.length ? Math.max(...m.map(n => n.y)) : y1; };
+    cadenaH(cTop, yLow, sy(y1) - 34, true);
+  }
+  if (resto.length && JSON.stringify(cBot) !== JSON.stringify(cTop) || (y1 > y0 && cTop.length <= 2)) {
+    const yBot = v => { const m = nodos.filter(n => Math.abs(n.x - v) < TOL); return m.length ? Math.min(...m.map(n => n.y)) : y0; };
+    cadenaH(cBot, yBot, sy(y0) + (hayReacV ? h * 1.4 + Lp + 48 : h * 1.6 + 22), false);
+  }
+  const niveles = uniq(ys);
+  if (niveles.length >= 2) {
+    const paredDer = S.sup.some(s => Math.abs(node(s.node).x - x1) < TOL && normAng(s.ang || 0) === 90);
+    let Xl = sx(x1) + 40 + (paredDer ? h * 1.3 : 0) + (o.reac && paredDer ? Lp + 10 : 0);
+    const Rc = cv.getBoundingClientRect(), ytop = sy(niveles[niveles.length - 1]) - 6, ybot = sy(niveles[0]) + 6;
+    for (const e of cv.querySelectorAll("[data-ext]")) {
+      const r = e.getBoundingClientRect(), top = r.top - Rc.top, bot = r.bottom - Rc.top, der = r.right - Rc.left;
+      if (bot > ytop && top < ybot && der > sx(x1) - 4) Xl = Math.max(Xl, der + 16);
+    }
+    for (const v of niveles) {
+      const m = nodos.filter(n => Math.abs(n.y - v) < TOL), xr = Math.max(...m.map(n => n.x));
+      el("line", {x1: sx(xr) + 8, y1: sy(v), x2: Xl + 6, y2: sy(v), stroke: col, "stroke-width": .8}, g);
+    }
+    for (let i = 0; i + 1 < niveles.length; i++) {
+      const a = sy(niveles[i]), b = sy(niveles[i + 1]);
+      el("line", {x1: Xl, y1: a, x2: Xl, y2: b, stroke: col, "stroke-width": .9}, g);
+      flecha(Xl, a, 0, 1); flecha(Xl, b, 0, -1);
+      const txt = `${fmt(niveles[i + 1] - niveles[i])} ${UL()}`;
+      if (cabe(a - b, txt)) rotulo(Xl + 14, (a + b) / 2, txt, true);
+    }
+  }
+}
+
+// ======================================================================
+// 5.- LOAD ANGLES
+// ======================================================================
+function perpBarra(L) {
+  const a = L.ang * Math.PI / 180, f = [Math.cos(a), Math.sin(a)];
+  return barsAt(L.node).find(b => { const O = node(other(b, L.node)), N = node(L.node), d = [O.x - N.x, O.y - N.y];
+    return b.k === "i" && Math.abs(f[0] * d[0] + f[1] * d[1]) / Math.hypot(...d) < 1e-4; }) || null;
+}
+function anguloCarga(g, L, N, w, r, col) {
+  const X = sx(N.x), Y = sy(N.y), ax = Math.abs(w[0]), ay = Math.abs(w[1]);
+  if (ax < 1e-6 || ay < 1e-6) return;
+  const gg = el("g", {"pointer-events": "none", "data-ext": 1, opacity: apagado(L.node) ? .22 : 1}, g);
+  const bp = perpBarra(L);
+  if (bp) {
+    const O = node(other(bp, L.node)), d = [sx(O.x) - X, sy(O.y) - Y], Ld = Math.hypot(...d), b = d.map(v => v / Ld), q = 13;
+    const P1 = [X + w[0] * q, Y + w[1] * q], P2 = [P1[0] + b[0] * q, P1[1] + b[1] * q], P3 = [X + b[0] * q, Y + b[1] * q];
+    el("path", {d: `M${P1[0]} ${P1[1]}L${P2[0]} ${P2[1]}L${P3[0]} ${P3[1]}`, fill: "none", stroke: col, "stroke-width": 1.5}, gg);
+    return;
+  }
+  const eje = ax >= ay ? [Math.sign(w[0]), 0] : [0, Math.sign(w[1])];
+  const th = Math.acos(Math.min(1, w[0] * eje[0] + w[1] * eje[1])), R = Math.max(30, r + 24);
+  const deg = Math.round(th * 180 / Math.PI * 10) / 10;
+  el("line", {x1: X + eje[0] * (r + 2), y1: Y + eje[1] * (r + 2), x2: X + eje[0] * (R + 12), y2: Y + eje[1] * (R + 12), stroke: col, "stroke-width": 1.2, "stroke-dasharray": "4 3"}, gg);
+  const cr = eje[0] * w[1] - eje[1] * w[0], sw = cr > 0 ? 1 : 0;
+  el("path", {d: `M${X + eje[0] * R} ${Y + eje[1] * R}A${R} ${R} 0 0 ${sw} ${X + w[0] * R} ${Y + w[1] * R}`, fill: "none", stroke: col, "stroke-width": 1.3}, gg);
+  const m = [eje[0] + w[0], eje[1] + w[1]], Lm = Math.hypot(...m), mx = X + m[0] / Lm * (R + 17), my = Y + m[1] / Lm * (R + 17);
+  const t = el("text", {x: mx, y: my, "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 12, fill: "var(--ink)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 3}, gg);
+  t.textContent = `${fmt(deg)}°`;
+}
+
+// ======================================================================
+// 6.- REACTIONS
+// ======================================================================
+// Reactions in the assumed positive direction: pin (+x, +y); roller, normal to its supporting surface.
+function reaccionesDe(s) {
+  const N = node(s.node); if (!N) return [];
+  if (s.type === "pin") return [{b: N.name, sub: "x", d: [1, 0]}, {b: N.name, sub: "y", d: [0, 1]}];
+  const a = (s.ang || 0) * Math.PI / 180, d = [-Math.sin(a), Math.cos(a)];
+  const sub = Math.abs(d[0]) < 1e-9 ? "y" : Math.abs(d[1]) < 1e-9 ? "x" : "";
+  return [{b: N.name, sub, d: d.map(v => Math.abs(v) < 1e-12 ? 0 : v)}];
+}
+function texSub(parent, x, y, base, sub, at = {}) {
+  const t = el("text", Object.assign({x, y, "font-size": 14, fill: "var(--reacT)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 3, "dominant-baseline": "middle"}, at), parent);
+  t.appendChild(document.createTextNode(base));
+  if (sub) { const ts = el("tspan", {"baseline-shift": "sub", "font-size": 11}, t); ts.textContent = sub; }
+  return t;
+}
+function dentroCaja(x, y) {
+  const xs = S.nodes.map(n => n.x), ys = S.nodes.map(n => n.y);
+  return x > Math.min(...xs) + 1e-9 && x < Math.max(...xs) - 1e-9 && y > Math.min(...ys) - 1e-9 && y < Math.max(...ys) + 1e-9;
+}
+function dibujarReacciones(g, gt) {
+  const h = Math.max(22, Math.min(32, view.k * .32)), Lp = Math.max(46, Math.min(70, view.k * .8));
+  for (const s of S.sup) for (const R0 of reaccionesDe(s)) {
+    if (apagado(s.node)) continue;
+    const x = valorSol(R0), cero = x && Math.abs(x.valor) < 1e-9;
+    const R = x && x.valor < 0 ? Object.assign({}, R0, {d: R0.d.map(c => -c)}) : R0;
+    if (cero) {
+      const N = node(s.node), t = texSub(gt, sx(N.x) + 18, sy(N.y) + 44 + (R.sub === "x" ? 0 : 18), R.b, R.sub, {"font-weight": 700, "data-ext": 1, opacity: .75});
+      t.appendChild(document.createTextNode(" = 0")); continue;
+    }
+    const N = node(s.node), [dx, dy] = R.d, X = sx(N.x), Y = sy(N.y), ux = dx, uy = -dy;
+    const a = (s.ang || 0) * Math.PI / 180, nrm = [-Math.sin(a), Math.cos(a)];
+    const off = Math.abs(dx * nrm[0] + dy * nrm[1]) > .5 ? h * (s.type === "roller" ? 1.5 : 1.25) : 16;
+    let x1 = X - ux * (off + Lp), y1 = Y - uy * (off + Lp), x2 = X - ux * off, y2 = Y - uy * off;
+    if (dentroCaja(N.x - dx * (off + Lp) / view.k, N.y - dy * (off + Lp) / view.k)) {
+      x1 = X + ux * off; y1 = Y + uy * off; x2 = X + ux * (off + Lp); y2 = Y + uy * (off + Lp);
+    }
+    el("line", {"data-ext": 1, x1, y1, x2: x2 - ux * 10, y2: y2 - uy * 10, stroke: "var(--reac)", "stroke-width": 3.4}, g);
+    el("path", {d: `M${x2} ${y2} L${x2 - ux * 14 - uy * 6.5} ${y2 - uy * 14 + ux * 6.5} L${x2 - ux * 14 + uy * 6.5} ${y2 - uy * 14 - ux * 6.5} Z`, fill: "var(--reac)"}, g);
+    const vert = Math.abs(ux) < .3;
+    const lx = vert ? x1 + 8 : (x1 + x2) / 2 - uy * 14, ly = vert ? y1 + (uy < 0 ? 10 : -10) : (y1 + y2) / 2 - 14 + ux * 0;
+    const tt = texSub(gt, lx, ly, R.b, R.sub, {"text-anchor": vert ? "start" : "middle", "font-weight": 700, "data-ext": 1});
+    if (x) tt.appendChild(document.createTextNode(` = ${x.valor < 0 ? "−" : ""}${fmt(Math.abs(x.valor))} ${UF(Math.abs(x.valor))}`));
+  }
+}
+
+// ======================================================================
+// 7.- FREE-BODY DIAGRAM OF A JOINT
+// ======================================================================
+// Exact direction components of a member (3/5, 1/√2), as written by hand.
+function coef(dx, dy, cual) {
+  const v = cual === "x" ? dx : dy, L = Math.hypot(dx, dy);
+  if (Math.abs(v) < 1e-9) return null;
+  if (Math.abs(Math.abs(v) - L) < 1e-9) return {s: Math.sign(v), t: ""};
+  let k = 1; while (k < 10000 && (Math.abs(dx * k - Math.round(dx * k)) > 1e-7 || Math.abs(dy * k - Math.round(dy * k)) > 1e-7)) k *= 10;
+  let a = Math.round(Math.abs(dx * k)), b = Math.round(Math.abs(dy * k));
+  const gcd = (p, q) => q ? gcd(q, p % q) : p, g = gcd(a, b) || 1; a /= g; b /= g;
+  let num = cual === "x" ? a : b, s2 = a * a + b * b, r = Math.round(Math.sqrt(s2));
+  let t;
+  if (r * r === s2) { const g2 = gcd(num, r); t = `${num / g2}/${r / g2}`; }
+  else { let q = 1, m = s2; for (let f = 2; f * f <= m; f++) while (m % (f * f) === 0) { m /= f * f; q *= f; }
+         const g2 = gcd(num, q); num /= g2; q /= g2; t = `${num}/${q === 1 ? "" : q}√${m}`; }
+  if (t.length > 9) t = (Math.abs(v) / L).toFixed(4);
+  return {s: Math.sign(v), t};
+}
+function pendiente(dx, dy) {
+  let k = 1; while (k < 10000 && (Math.abs(dx * k - Math.round(dx * k)) > 1e-7 || Math.abs(dy * k - Math.round(dy * k)) > 1e-7)) k *= 10;
+  let a = Math.round(Math.abs(dx * k)), b = Math.round(Math.abs(dy * k));
+  if (!a || !b) return null;
+  const gcd = (p, q) => q ? gcd(q, p % q) : p, g = gcd(a, b); a /= g; b /= g;
+  if (a > 99 || b > 99) return null;
+  const s2 = a * a + b * b, r = Math.round(Math.sqrt(s2));
+  if (r * r === s2) return {a, b, c: String(r)};
+  let q = 1, m = s2; for (let f = 2; f * f <= m; f++) while (m % (f * f) === 0) { m /= f * f; q *= f; }
+  return {a, b, c: `${q === 1 ? "" : q}√${m}`};
+}
+const fsub = (b, s) => `${b}<sub>${s}</sub>`;
+function renderLupa() {
+  const box = $("lupa");
+  if (modo === "analizar" && movilOn && movil) return renderMovil(box);
+  box.dataset.clave = "";
+  if (modo === "analizar" && sierraOn) return renderSeccion(box);
+  box.style.width = "";
+  const N = modo === "analizar" && lupa ? node(lupa) : null;
+  if (!N) { box.hidden = true; return; }
+  box.hidden = false;
+  const bs = barsAt(N.id), sp = S.sup.find(s => s.node === N.id), Rs = sp ? reaccionesDe(sp) : [];
+  const ld = S.loads.filter(l => l.node === N.id);
+  const Wd = 300, Hd = 250, cx = 150, cy = 122;
+  let svg = T`<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Cuerpo libre del nodo ${N.name}">`;
+  const arrow = (x1, y1, x2, y2, col, w = 2.4) => { const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2 - ux * 9}" y2="${y2 - uy * 9}" stroke="${col}" stroke-width="${w}"/><path d="M${x2} ${y2} L${x2 - ux * 12 - uy * 5.5} ${y2 - uy * 12 + ux * 5.5} L${x2 - ux * 12 + uy * 5.5} ${y2 - uy * 12 - ux * 5.5} Z" fill="${col}"/>`; };
+  const etq = (x, y, html, col, ux) => { const anc = Math.abs(ux) < .35 ? "middle" : ux > 0 ? "start" : "end";
+    return `<text x="${x}" y="${y}" text-anchor="${anc}" dominant-baseline="middle" font-size="13.5" fill="${col}" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${html}</text>`; };
+  const sb = (b, s) => `${b}<tspan baseline-shift="sub" font-size="10.5">${s}</tspan>`;
+  const dirs = [];
+  for (const b of bs) { const O = node(other(b, N.id)); dirs.push(Math.atan2(-(O.y - N.y), O.x - N.x)); }
+  for (const l of ld) { const a = l.ang * Math.PI / 180; dirs.push(l.pos === "sale" ? Math.atan2(-Math.sin(a), Math.cos(a)) : Math.atan2(Math.sin(a), -Math.cos(a))); }
+  for (const R of Rs) { const x = valorSol(R), g = x && x.valor < 0 ? -1 : 1; if (!(x && Math.abs(x.valor) < 1e-9)) dirs.push(Math.atan2(g * R.d[1], -g * R.d[0])); }
+  for (const b of bs) {
+    const O = node(other(b, N.id)), L = Math.hypot(O.x - N.x, O.y - N.y), ux = (O.x - N.x) / L, uy = -(O.y - N.y) / L;
+    svg += `<line x1="${cx}" y1="${cy}" x2="${cx + ux * 98}" y2="${cy + uy * 98}" stroke="var(--grid)" stroke-width="12" stroke-linecap="round"/>`;
+    const f = fuerzaBarra(b.id), lx = cx + ux * 88, ly = cy + uy * 88 + (Math.abs(ux) < .35 ? (uy > 0 ? 12 : -12) : -11);
+    if (!f) {
+      svg += arrow(cx + ux * 12, cy + uy * 12, cx + ux * 72, cy + uy * 72, "var(--steel)");
+      svg += etq(lx, ly, sb("F", N.name + O.name), "var(--ink)", ux);
+      continue;
+    }
+    // Convention: tension positive. A negative result (compression): the actual arrow points into the joint.
+    const v = f.valor, z = Math.abs(v) < 1e-9, col = z ? "var(--ink2)" : v > 0 ? "var(--ten)" : "var(--com)";
+    if (v < -1e-9) {
+      const ox = -uy * 7, oy = ux * 7;
+      svg += `<line x1="${cx + ux * 14 + ox}" y1="${cy + uy * 14 + oy}" x2="${cx + ux * 66 + ox}" y2="${cy + uy * 66 + oy}" stroke="var(--ink2)" stroke-width="1.3" stroke-dasharray="4 3" opacity=".7"/>`;
+      svg += arrow(cx + ux * 74, cy + uy * 74, cx + ux * 10, cy + uy * 10, col, 2.6);
+    } else svg += arrow(cx + ux * 12, cy + uy * 12, cx + ux * 72, cy + uy * 72, col, z ? 1.6 : 2.6);
+    const hz = Math.abs(uy) < .35, anc = hz || Math.abs(ux) < .35 ? "middle" : ux > 0 ? "start" : "end";
+    let vy = ly + (uy > .35 ? 4 : -9), lx2 = lx;
+    if (hz) {
+      const abajoOcupado = dirs.some(d => Math.sin(d) > .5);
+      lx2 = cx + ux * 70; vy = abajoOcupado ? cy - 42 : cy + 22;
+    }
+    svg += `<text x="${lx2}" y="${vy}" text-anchor="${anc}" font-size="13" paint-order="stroke" stroke="var(--paper)" stroke-width="3"><tspan fill="var(--ink)">${sb("F", N.name + O.name)}</tspan><tspan x="${lx2}" dy="17" fill="${col}" font-weight="700">${z ? "0" : `${fmt(Math.abs(v))} ${UF(Math.abs(v))} ${v > 0 ? "T" : "C"}`}</tspan></text>`;
+  }
+
+  if (verTri) for (const b of bs) {
+    const O = node(other(b, N.id)), dx = O.x - N.x, dy = O.y - N.y, p = pendiente(dx, dy);
+    if (!p) continue;
+    const L = Math.hypot(dx, dy), ux = dx / L, uy = -dy / L, th = Math.atan2(uy, ux);
+    const libre = sgn => Math.min(...dirs.map(d => { let e = Math.abs(((d - (th + sgn * .45)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); return e; }));
+    const sg = libre(1) >= libre(-1) ? 1 : -1, nx = -uy * sg, ny = ux * sg;
+    const P1 = [cx + ux * 40 + nx * 21, cy + uy * 40 + ny * 21], P2 = [P1[0] + ux * 32, P1[1] + uy * 32];
+    const Q1 = [P2[0], P1[1]], Q2 = [P1[0], P2[1]];
+    const Q = ((Q1[0] - P1[0]) * nx + (Q1[1] - P1[1]) * ny) > ((Q2[0] - P1[0]) * nx + (Q2[1] - P1[1]) * ny) ? Q1 : Q2;
+    const H = Q === Q1 ? [P1, Q] : [Q, P2], V = Q === Q1 ? [Q, P2] : [P1, Q];
+    const G = [(P1[0] + P2[0] + Q[0]) / 3, (P1[1] + P2[1] + Q[1]) / 3];
+    const col = "var(--ink2)";
+    svg += `<path d="M${P1[0]} ${P1[1]} L${Q[0]} ${Q[1]} L${P2[0]} ${P2[1]} Z" fill="none" stroke="${col}" stroke-width="1.1"/>`;
+    const t = (x, y, txt, anc = "middle") => `<text x="${x}" y="${y}" text-anchor="${anc}" dominant-baseline="middle" font-size="11.5" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="2.5">${txt}</text>`;
+    const hm = [(H[0][0] + H[1][0]) / 2, (H[0][1] + H[1][1]) / 2], vm = [(V[0][0] + V[1][0]) / 2, (V[0][1] + V[1][1]) / 2];
+    svg += t(hm[0], hm[1] + (hm[1] > G[1] ? 8 : -8), p.a);
+    svg += t(vm[0] + (vm[0] > G[0] ? 7 : -7), vm[1], p.b, vm[0] > G[0] ? "start" : "end");
+    const pm = [(P1[0] + P2[0]) / 2 - nx * 9, (P1[1] + P2[1]) / 2 - ny * 9];
+    svg += t(pm[0], pm[1], p.c);
+  }
+  for (const l of ld) {
+    const a = l.ang * Math.PI / 180, ux = Math.cos(a), uy = -Math.sin(a);
+    if (l.pos === "sale") {
+      svg += arrow(cx + ux * 10, cy + uy * 10, cx + ux * 78, cy + uy * 78, "var(--load)", 2.6);
+      svg += etq(cx + ux * 90 + (Math.abs(ux) < .35 ? 6 : 0), cy + uy * 90, `${fmt(l.mag)} ${UF(l.mag)}`, "var(--ink)", Math.abs(ux) < .35 ? 1 : ux);
+    } else {
+      svg += arrow(cx - ux * 78, cy - uy * 78, cx - ux * 10, cy - uy * 10, "var(--load)", 2.6);
+      svg += etq(cx - ux * 90, cy - uy * 90 + (Math.abs(ux) < .35 ? (uy > 0 ? -2 : 2) : 0), `${fmt(l.mag)} ${UF(l.mag)}`, "var(--ink)", -ux);
+    }
+  }
+  for (const R of Rs) {
+    const x = valorSol(R); if (x && Math.abs(x.valor) < 1e-9) continue;
+    const sg = x && x.valor < 0 ? -1 : 1, ux = R.d[0] * sg, uy = -R.d[1] * sg;
+    svg += arrow(cx - ux * 80, cy - uy * 80, cx - ux * 10, cy - uy * 10, "var(--reac)", 3.2);
+    svg += etq(cx - ux * 92, cy - uy * 92, (R.sub ? sb(R.b, R.sub) : R.b) + (x ? ` = ${x.valor < 0 ? "−" : ""}${fmt(Math.abs(x.valor))}` : ""), "var(--reacT)", -ux);
+  }
+  svg += `<circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)"/><text x="${cx - 11}" y="${cy - 13}" text-anchor="end" font-size="15" font-weight="700" fill="var(--ink)">${N.name}</text></svg>`;
+
+  const filas = [];
+  for (const cual of ["x", "y"]) {
+    const t = [];
+    for (const b of bs) { const O = node(other(b, N.id)), c = coef(O.x - N.x, O.y - N.y, cual); if (!c) continue;
+      t.push(`${c.s < 0 ? "−" : "+"} ${c.t ? `(${c.t})·` : ""}${fsub("F", N.name + O.name)}`); }
+    for (const R of Rs) { const c = cual === "x" ? R.d[0] : R.d[1]; if (Math.abs(c) < 1e-9) continue;
+      t.push(`${c < 0 ? "−" : "+"} ${Math.abs(Math.abs(c) - 1) < 1e-9 ? "" : `${fmt(Math.abs(c))}·`}${R.sub ? fsub(R.b, R.sub) : R.b}`); }
+    let k = 0; for (const l of ld) { const a = l.ang * Math.PI / 180; k += l.mag * (cual === "x" ? Math.cos(a) : Math.sin(a)); }
+    if (Math.abs(k) > 1e-9) t.push(`${k < 0 ? "−" : "+"} ${fmt(Math.abs(k))}`);
+    let txt = t.join(" ").replace(/^\+ /, "").replace(/^− /, "−");
+    filas.push(`<div>Σ${fsub("F", cual)} = 0: &nbsp;${txt || "0"} = 0</div>`);
+    if (resuelto()) {
+      const q = [], val = v => (v < 0 ? `(−${fmt(-v)})` : `(${fmt(v)})`); let suma = 0, esc = 1;
+      for (const b of bs) { const O = node(other(b, N.id)), c = coef(O.x - N.x, O.y - N.y, cual), f = fuerzaBarra(b.id); if (!c || !f) continue;
+        const L = Math.hypot(O.x - N.x, O.y - N.y), comp = (cual === "x" ? O.x - N.x : O.y - N.y) / L; suma += comp * f.valor; esc = Math.max(esc, Math.abs(f.valor));
+        q.push(`${c.s < 0 ? "−" : "+"} ${c.t ? `(${c.t})` : ""}${val(f.valor)}`); }
+      for (const R of Rs) { const c = cual === "x" ? R.d[0] : R.d[1], x = valorSol(R); if (Math.abs(c) < 1e-9 || !x) continue;
+        suma += c * x.valor; q.push(`${c < 0 ? "−" : "+"} ${Math.abs(Math.abs(c) - 1) < 1e-9 ? "" : `${fmt(Math.abs(c))}·`}${val(x.valor)}`); }
+      if (Math.abs(k) > 1e-9) { suma += k; q.push(`${k < 0 ? "−" : "+"} ${fmt(Math.abs(k))}`); }
+      if (q.length) filas.push(`<div class="chq">${q.join(" ").replace(/^\+ /, "").replace(/^− /, "−")} = 0 ${Math.abs(suma) < 1e-6 * esc ? "✓" : "✗"}</div>`);
+    }
+  }
+  box.innerHTML = T`<button class="x" id="lupaX" aria-label="Cerrar">×</button>
+    <div class="asa" title="Arrastra para mover el recuadro"><svg viewBox="0 0 14 20" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></g></svg><h3>Cuerpo libre: nodo ${N.name}</h3></div>
+    <p class="nota">${resuelto() ? T("Resuelto: cada flecha en su sentido real (sale del nodo: tensión; entra: compresión). Punteada, la tensión que se supuso y se corrigió.") : T("Fuerzas en las barras supuestas en tensión (salen del nodo).")}</p>
+    ${svg}
+    <p class="nota">Barras que llegan: <b>${bs.length}</b>${Rs.length ? T` · reacciones: <b>${Rs.length}</b>` : ""} · ecuaciones disponibles: <b>2</b>${bs.length <= 2 ? T(" — buen nodo para empezar") + (Rs.length ? T(" (con las reacciones ya conocidas)") : "") : ""}</p>
+    <label class="chk" style="min-height:26px;font-size:14px"><input type="checkbox" id="lupaTri" ${verTri ? "checked" : ""}> Triángulos de pendiente</label>
+    <label class="chk" style="min-height:26px;font-size:14px"><input type="checkbox" id="lupaEc" ${verEc ? "checked" : ""}> Ecuaciones planteadas</label>
+    ${verEc ? `<div class="eqs">${filas.join("")}</div>` : ""}
+    ${resuelto() && bs.some(b => fuerzaBarra(b.id)) ? T`<label class="chk" style="min-height:26px;font-size:14px"><input type="checkbox" id="lupaPol" ${verPol ? "checked" : ""}> Polígono de fuerzas</label>${verPol ? poligonoNodo(N, bs, Rs, ld) : ""}` : ""}`;
+  if ($("lupaPol")) $("lupaPol").onchange = () => { verPol = $("lupaPol").checked; draw(); };
+  $("lupaX").onclick = () => { lupa = null; draw(); };
+  $("lupaEc").onchange = () => { verEc = $("lupaEc").checked; draw(); };
+  $("lupaTri").onchange = () => { verTri = $("lupaTri").checked; draw(); };
+}
+
+function poligonoNodo(N, bs, Rs, ld) {
+  const V = [];
+  for (const b of bs) { const f = fuerzaBarra(b.id), O = node(other(b, N.id)); if (!f || Math.abs(f.valor) < 1e-9) continue;
+    const L = Math.hypot(O.x - N.x, O.y - N.y); V.push({x: f.valor * (O.x - N.x) / L, y: f.valor * (O.y - N.y) / L, col: f.valor > 0 ? "var(--ten)" : "var(--com)", t: fsub("F", N.name + O.name).replace(/<sub>/, '<tspan baseline-shift="sub" font-size="10">').replace("</sub>", "</tspan>")}); }
+  for (const l of ld) { const a = l.ang * Math.PI / 180; V.push({x: l.mag * Math.cos(a), y: l.mag * Math.sin(a), col: "var(--load)", t: `${fmt(l.mag)}`}); }
+  for (const R of Rs) { const x = valorSol(R); if (!x || Math.abs(x.valor) < 1e-9) continue;
+    V.push({x: x.valor * R.d[0], y: x.valor * R.d[1], col: "var(--reac)", t: R.b + (R.sub ? `<tspan baseline-shift="sub" font-size="10">${R.sub}</tspan>` : "")}); }
+  if (V.length < 2) return T`<p class="nota">En este nodo actúan menos de dos fuerzas no nulas: no hay polígono que dibujar.</p>`;
+  V.sort((p, q) => Math.atan2(p.y, p.x) - Math.atan2(q.y, q.x));
+  const P = [[0, 0]]; for (const v of V) { const [x, y] = P[P.length - 1]; P.push([x + v.x, y + v.y]); }
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), W = 296, Hh = 200, m = 34;
+  const k = Math.min((W - 2 * m) / Math.max(Math.max(...xs) - Math.min(...xs), 1e-9), (Hh - 2 * m) / Math.max(Math.max(...ys) - Math.min(...ys), 1e-9));
+  const ox = (W - (Math.max(...xs) - Math.min(...xs)) * k) / 2 - Math.min(...xs) * k, oy = (Hh + (Math.max(...ys) - Math.min(...ys)) * k) / 2 + Math.min(...ys) * k;
+  const X = x => ox + x * k, Y = y => oy - y * k;
+  let s = T`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Polígono de fuerzas del nodo ${N.name}">`;
+  const cx0 = P.slice(0, -1).reduce((a, p) => a + X(p[0]), 0) / V.length, cy0 = P.slice(0, -1).reduce((a, p) => a + Y(p[1]), 0) / V.length;
+  V.forEach((v, i) => {
+    const [x1, y1] = [X(P[i][0]), Y(P[i][1])], [x2, y2] = [X(P[i + 1][0]), Y(P[i + 1][1])], L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return;
+    const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2 - ux * 8}" y2="${y2 - uy * 8}" stroke="${v.col}" stroke-width="2.6"/><path d="M${x2} ${y2} L${x2 - ux * 11 - uy * 5} ${y2 - uy * 11 + ux * 5} L${x2 - ux * 11 + uy * 5} ${y2 - uy * 11 - ux * 5} Z" fill="${v.col}"/>`;
+    let nx = uy, ny = -ux; const qx = (x1 + x2) / 2, qy = (y1 + y2) / 2;
+    if ((qx - cx0) * nx + (qy - cy0) * ny < 0) { nx = -nx; ny = -ny; }
+    const mx = qx + nx * 14, my = qy + ny * 14;
+    s += `<text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="middle" font-size="12.5" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${v.t}</text>`;
+  });
+  s += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
+  const cierre = Math.hypot(P[P.length - 1][0], P[P.length - 1][1]), esc = Math.max(...V.map(v => Math.hypot(v.x, v.y)));
+  return T`<p class="nota" style="margin:4px 0 0">Las fuerzas sobre el nodo ${N.name}, dibujadas a escala punta con cola.</p>${s}
+    <p class="status ${cierre < 1e-6 * esc ? "ok" : "bad"}" style="margin:2px 0 0;font-size:13px">${cierre < 1e-6 * esc ? T("✓ El polígono se cierra: la suma de fuerzas es cero y el nodo está en equilibrio.") : T("✗ El polígono no se cierra.")}</p>`;
+}
+
+// ======================================================================
+// 8.- EQUILIBRIUM OF THE ENTIRE TRUSS
+// ======================================================================
+// Moments about the pin: its two reactions do not appear in the equation.
+function puntoMomentos() {
+  const pin = S.sup.find(s => s.type === "pin") || S.sup[0];
+  return pin ? node(pin.node) : null;
+}
+function ecuacionesGlobales() {
+  const O = puntoMomentos(), Rs = S.sup.flatMap(reaccionesDe), r = Rs.length;
+  const nomR = R => R.sub ? fsub(R.b, R.sub) : R.b;
+  const num = v => fmt(Math.abs(v));
+  const signo = (v, primero) => v < 0 ? (primero ? "−" : " − ") : (primero ? "" : " + ");
+  const tM = [];
+  for (const l of S.loads) {
+    const N = node(l.node), a = l.ang * Math.PI / 180, fx = l.mag * Math.cos(a), fy = l.mag * Math.sin(a);
+    const dx = N.x - O.x, dy = N.y - O.y;
+    if (Math.abs(fy) > 1e-9 && Math.abs(dx) > 1e-9) tM.push([fy * dx, `(${num(fy)})(${num(dx)})`]);
+    if (Math.abs(fx) > 1e-9 && Math.abs(dy) > 1e-9) tM.push([-fx * dy, `(${num(fx)})(${num(dy)})`]);
+  }
+  for (const R of Rs) {
+    const N = node(S.sup.find(s => node(s.node).name === R.b).node), dx = N.x - O.x, dy = N.y - O.y;
+    const c = dx * R.d[1] - dy * R.d[0];
+    if (Math.abs(c) > 1e-9) tM.push([c, `${Math.abs(Math.abs(c) - 1) < 1e-9 ? "" : `(${num(c)})·`}${nomR(R)}`]);
+  }
+  const linea = ts => ts.length ? ts.map(([v, t], i) => signo(v, i === 0) + t).join("") : "0";
+  const comp = k => {
+    const ts = [];
+    for (const R of Rs) { const c = R.d[k]; if (Math.abs(c) > 1e-9) ts.push([c, `${Math.abs(Math.abs(c) - 1) < 1e-9 ? "" : `(${num(c)})·`}${nomR(R)}`]); }
+    let P = 0; for (const l of S.loads) { const a = l.ang * Math.PI / 180; P += l.mag * (k ? Math.sin(a) : Math.cos(a)); }
+    if (Math.abs(P) > 1e-9) ts.push([P, num(P)]);
+    return linea(ts);
+  };
+  const aviso = r < 3 ? T`<p class="status bad" style="margin:6px 0 0">Hay ${r} reacciones: con menos de 3 la armadura no queda fija.</p>`
+    : r > 3 ? T`<p class="status bad" style="margin:6px 0 0">Hay ${r} reacciones y solo 3 ecuaciones: no se pueden despejar todas (armadura hiperestática externamente).</p>` : "";
+  return T`<h2 style="margin-top:0">Cuerpo libre: armadura completa</h2>
+    <p class="muted" style="margin:0 0 6px">Reacciones supuestas en sentido positivo. Momentos respecto a <b>${O.name}</b>${S.sup.find(s => s.node === O.id && s.type === "pin") ? T(" (articulación: sus dos reacciones no aparecen)") : ""}, antihorario positivo. Unidades: ${UF()} y ${UL()}.</p>
+    <div class="eqg">
+      <div>+↺ΣM<sub>${O.name}</sub> = 0: &nbsp;${linea(tM)} = 0</div>
+      <div>+→ΣF<sub>x</sub> = 0: &nbsp;${comp(0)} = 0</div>
+      <div>+↑ΣF<sub>y</sub> = 0: &nbsp;${comp(1)} = 0</div>
+    </div>${aviso}
+    <p class="muted" style="margin:8px 0 0">Pulsa un nodo para ver su cuerpo libre.</p>`;
+}
+
+// ======================================================================
+// 9.- METHOD OF SECTIONS
+// ======================================================================
+let sierraOn = false, sec = null, predecir = true, verOtro = false, verFS = false;
+const nomBarra = b => [node(b.a).name, node(b.b).name].sort().join("");
+const barra = id => S.bars.find(b => b.id === id);
+function cortarCon(p1, p2) {
+  const dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy);
+  if (L * view.k < 8) return null;
+  const R = {p1, p2, cortes: [], comp: null, err: null, lado: null, obj: null, rev: new Set(), intento: null, malM: false};
+  const tol = 7 / view.k;
+  for (const n of S.nodes) {
+    const t = ((n.x - p1[0]) * dx + (n.y - p1[1]) * dy) / (L * L), d = Math.abs((n.x - p1[0]) * dy - (n.y - p1[1]) * dx) / L;
+    if (t > 0 && t < 1 && d < tol) { R.err = T`El corte pasa por el nodo ${n.name}. Trázalo entre los nodos, de modo que solo atraviese barras.`; return R; }
+  }
+  for (const b of S.bars) {
+    const A = node(b.a), B = node(b.b), ex = B.x - A.x, ey = B.y - A.y, den = ex * dy - ey * dx;
+    if (Math.abs(den) < 1e-12) continue;
+    const t = ((p1[0] - A.x) * dy - (p1[1] - A.y) * dx) / den, s = ((p1[0] - A.x) * ey - (p1[1] - A.y) * ex) / den;
+    if (t > 1e-6 && t < 1 - 1e-6 && s >= 0 && s <= 1) R.cortes.push({id: b.id, I: [A.x + t * ex, A.y + t * ey]});
+  }
+  if (!R.cortes.length) { R.err = T("El corte no atraviesa ninguna barra."); return R; }
+  const cut = new Set(R.cortes.map(c => c.id)), comp = new Map(); let k = 0;
+  for (const n of S.nodes) {
+    if (comp.has(n.id)) continue;
+    const st = [n.id]; comp.set(n.id, k);
+    while (st.length) { const m = st.pop(); for (const b of barsAt(m)) { if (cut.has(b.id)) continue; const o = other(b, m); if (!comp.has(o)) { comp.set(o, k); st.push(o); } } }
+    k++;
+  }
+  R.comp = comp;
+  if (k === 1) R.err = T("El corte no separa la armadura en dos partes. Alárgalo hasta atravesarla de lado a lado.");
+  else if (k > 2) R.err = T("El corte deja más de dos partes sueltas. Traza un corte que divida la armadura en solo dos partes.");
+  else { const mal = R.cortes.map(c => barra(c.id)).filter(b => comp.get(b.a) === comp.get(b.b));
+    if (mal.length) R.err = T`El corte atraviesa ${mal.map(b => "F" + nomBarra(b)).join(", ")} sin separar sus extremos. Traza otro corte.`; }
+  if (!R.err) {
+    const cen = [0, 1].map(p => { const ns = S.nodes.filter(n => comp.get(n.id) === p); return [ns.reduce((s, n) => s + n.x, 0) / ns.length, ns.reduce((s, n) => s + n.y, 0) / ns.length]; });
+    const vert = Math.abs(dx) < Math.abs(dy);
+    R.nom = vert ? (cen[0][0] < cen[1][0] ? ["izquierda", "derecha"] : ["derecha", "izquierda"])
+                 : (cen[0][1] > cen[1][1] ? ["superior", "inferior"] : ["inferior", "superior"]);
+    R.cen = cen;
+  }
+  return R;
+}
+function infoCorte(c, lado = sec.lado) {
+  const b = barra(c.id), dentro = sec.comp.get(b.a) === lado ? b.a : b.b, Ni = node(dentro), No = node(other(b, dentro));
+  return {b, nom: nomBarra(b), Ni, No, d: [No.x - Ni.x, No.y - Ni.y], I: c.I};
+}
+const dirB = b => { const A = node(b.a), B = node(b.b); return [B.x - A.x, B.y - A.y]; };
+const paralelas = (u, v) => Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-9 * Math.hypot(...u) * Math.hypot(...v);
+// Moment point: intersection of the other cut members; if they are parallel, ΣF perpendicular to them.
+function estrategia(c) {
+  const b = barra(c.id), otros = sec.cortes.filter(o => o.id !== c.id).map(o => barra(o.id));
+  if (!otros.length) return {tipo: "sola"};
+  if (otros.length === 1) {
+    const o = otros[0], n = node(sec.comp.get(o.a) === sec.lado ? o.a : o.b), d = dirB(b), A = node(b.a);
+    if (Math.abs((n.x - A.x) * d[1] - (n.y - A.y) * d[0]) < 1e-9) return null;
+    return {tipo: "M", O: [n.x, n.y], nodo: n, otros};
+  }
+  const d1 = dirB(otros[0]);
+  if (paralelas(d1, dirB(otros[1]))) {
+    if (!otros.every(o => paralelas(d1, dirB(o))) || paralelas(d1, dirB(b))) return null;
+    return {tipo: "F", d: d1, otros};
+  }
+  const A1 = node(otros[0].a), A2 = node(otros[1].a), d2 = dirB(otros[1]);
+  const t = ((A2.x - A1.x) * d2[1] - (A2.y - A1.y) * d2[0]) / (d1[0] * d2[1] - d1[1] * d2[0]);
+  const O = [snapR(A1.x + t * d1[0]), snapR(A1.y + t * d1[1])];
+  const enLinea = (bb, P) => { const A = node(bb.a), d = dirB(bb); return Math.abs((P[0] - A.x) * d[1] - (P[1] - A.y) * d[0]) / Math.hypot(...d) < 1e-6; };
+  if (!otros.every(o => enLinea(o, O)) || enLinea(b, O)) return null;
+  return {tipo: "M", O, nodo: S.nodes.find(n => Math.abs(n.x - O[0]) < 1e-6 && Math.abs(n.y - O[1]) < 1e-6), otros};
+}
+function dirEntera(dx, dy) {
+  let k = 1; while (k < 10000 && (Math.abs(dx * k - Math.round(dx * k)) > 1e-7 || Math.abs(dy * k - Math.round(dy * k)) > 1e-7)) k *= 10;
+  let a = Math.round(dx * k), b = Math.round(dy * k);
+  const gcd = (p, q) => q ? gcd(q, p % q) : p, g = gcd(Math.abs(a), Math.abs(b)) || 1; a /= g; b /= g;
+  return Math.abs(a) > 999 || Math.abs(b) > 999 ? null : [a, b];
+}
+function coefRad(m, a, b) {
+  const s2 = a * a + b * b, r = Math.round(Math.sqrt(s2)), v = Math.abs(m) / Math.sqrt(s2);
+  const corto = t => t.length <= 10 ? t : fmt(v);
+  if (r * r === s2) {
+    const mi = Math.abs(m), gcd = (p, q) => q ? gcd(q, p % q) : p;
+    if (Math.abs(mi - Math.round(mi)) < 1e-9 && Math.round(mi) % r) { const g = gcd(Math.round(mi), r); return `${Math.round(mi) / g}/${r / g}`; }
+    return corto(fmt(mi / r));
+  }
+  let q = 1, mm = s2; for (let f = 2; f * f <= mm; f++) while (mm % (f * f) === 0) { mm /= f * f; q *= f; }
+  const num = Math.abs(m) / q;
+  if (Math.abs(num * 1000 - Math.round(num * 1000)) > 1e-6) return fmt(v);
+  return corto(`${fmt(num)}/√${mm}`);
+}
+function datosParte(lado = sec.lado) {
+  const ids = new Set(S.nodes.filter(n => sec.comp.get(n.id) === lado).map(n => n.id));
+  return {ids, loads: S.loads.filter(l => ids.has(l.node)),
+    Rs: S.sup.filter(s => ids.has(s.node)).flatMap(s => reaccionesDe(s).map(R => Object.assign({}, R, {N: node(s.node)}))),
+    F: sec.cortes.map(c => infoCorte(c, lado))};
+}
+function ecuacionSeccion(c, E) {
+  const P = datosParte(), nomR = R => R.sub ? fsub(R.b, R.sub) : R.b, num = v => fmt(Math.abs(v));
+  const signo = (v, primero) => v < 0 ? (primero ? "−" : " − ") : (primero ? "" : " + ");
+  const linea = ts => ts.length ? ts.map(([v, t], i) => signo(v, i === 0) + t).join("") : "0";
+  const tF = (v, txt, nom) => [v, `${txt === "1" ? "" : `(${txt})·`}${fsub("F", nom)}`];
+  const ts = [];
+  if (E.tipo === "M") {
+    const [Ox, Oy] = E.O;
+    for (const l of P.loads) {
+      const N = node(l.node), a = l.ang * Math.PI / 180, fx = l.mag * Math.cos(a), fy = l.mag * Math.sin(a), dx = N.x - Ox, dy = N.y - Oy;
+      if (Math.abs(fy) > 1e-9 && Math.abs(dx) > 1e-9) ts.push([fy * dx, `(${num(fy)})(${num(dx)})`]);
+      if (Math.abs(fx) > 1e-9 && Math.abs(dy) > 1e-9) ts.push([-fx * dy, `(${num(fx)})(${num(dy)})`]);
+    }
+    for (const R of P.Rs) {
+      const cc = (R.N.x - Ox) * R.d[1] - (R.N.y - Oy) * R.d[0];
+      if (Math.abs(cc) > 1e-9) ts.push([cc, `${Math.abs(Math.abs(cc) - 1) < 1e-9 ? "" : `(${num(cc)})·`}${nomR(R)}`, {R, c: cc}]);
+    }
+    for (const f of P.F) {
+      const v = ((f.Ni.x - Ox) * f.d[1] - (f.Ni.y - Oy) * f.d[0]) / Math.hypot(...f.d);
+      if (Math.abs(v) < 1e-9) continue;
+      const e = dirEntera(...f.d);
+      ts.push([...tF(v, e ? coefRad((f.Ni.x - Ox) * e[1] - (f.Ni.y - Oy) * e[0], ...e) : fmt(Math.abs(v)), f.nom), {F: f.b.id, c: v}]);
+    }
+    const O = E.nodo ? E.nodo.name : "O";
+    return `<div>+↺ΣM<sub>${O}</sub> = 0: &nbsp;${linea(ts)} = 0</div>` + solucionSeccion(ts, linea);
+  }
+  let n = [-E.d[1], E.d[0]]; const Ln = Math.hypot(...n); n = n.map(v => v / Ln);
+  if (n[1] < -1e-9 || (Math.abs(n[1]) < 1e-9 && n[0] < 0)) n = n.map(v => -v);
+  const eje = Math.abs(n[0]) < 1e-9 ? "y" : Math.abs(n[1]) < 1e-9 ? "x" : "";
+  for (const l of P.loads) { const a = l.ang * Math.PI / 180, v = l.mag * (Math.cos(a) * n[0] + Math.sin(a) * n[1]); if (Math.abs(v) > 1e-9) ts.push([v, num(v)]); }
+  for (const R of P.Rs) { const v = R.d[0] * n[0] + R.d[1] * n[1]; if (Math.abs(v) > 1e-9) ts.push([v, `${Math.abs(Math.abs(v) - 1) < 1e-9 ? "" : `(${num(v)})·`}${nomR(R)}`, {R, c: v}]); }
+  for (const f of P.F) {
+    const v = (f.d[0] * n[0] + f.d[1] * n[1]) / Math.hypot(...f.d);
+    if (Math.abs(v) < 1e-9) continue;
+    const e = dirEntera(...f.d);
+    ts.push([...tF(v, e && eje ? coefRad(eje === "y" ? e[1] : e[0], ...e) : fmt(Math.abs(v)), f.nom), {F: f.b.id, c: v}]);
+  }
+  const cab = eje === "y" ? "+↑ΣF<sub>y</sub>" : eje === "x" ? "+→ΣF<sub>x</sub>" : "ΣF<sub>⊥</sub>";
+  return `<div>${cab} = 0: &nbsp;${linea(ts)} = 0</div>` + solucionSeccion(ts, linea);
+}
+// Known reactions are substituted and the result is checked against the method of joints.
+function solucionSeccion(ts, linea) {
+  if (!resuelto() || !sec.obj) return "";
+  const fb = fuerzaSec(sec.obj); if (!fb) return "";
+  let K = 0, a = 0, hubo = false;
+  const sub = ts.map(t => {
+    const tag = t[2];
+    if (tag && tag.R) { const x = valorSol(tag.R); if (!x) return t; hubo = true; K += tag.c * x.valor;
+      const vt = x.valor < 0 ? `(−${fmt(-x.valor)})` : `${fmt(x.valor)}`;
+      return [tag.c, Math.abs(Math.abs(tag.c) - 1) < 1e-9 ? (x.valor < 0 ? vt : vt) : `(${fmt(Math.abs(tag.c))})${x.valor < 0 ? vt : `(${vt})`}`]; }
+    if (tag && tag.F) { if (tag.F === sec.obj) a += tag.c; return t; }
+    K += t[0]; return t;
+  });
+  const F = Math.abs(a) > 1e-12 ? -K / a : NaN, v = fb.valor, nom = fsub("F", nomBarra(barra(sec.obj)));
+  const ok = isFinite(F) && Math.abs(F - v) <= 1e-6 * Math.max(1, Math.abs(v)), z = Math.abs(v) < 1e-9;
+  return (hubo ? `<div class="chq">${linea(sub)} = 0</div>` : "") +
+    `<div class="rsec"><b>${nom} = ${z ? "0" : exactoTxt(fb)} ${z ? "" : UF(Math.abs(v))}</b>${z ? T(" &nbsp;(fuerza cero)") : ` → <b style="color:${v > 0 ? "var(--ten)" : "var(--com)"}">${fmt(Math.abs(v))} ${UF(Math.abs(v))} ${v > 0 ? "T" : "C"}</b>`}</div>` +
+    `<p class="status ${ok ? "ok" : "bad"}" style="margin:6px 0 0;font-size:13px">${ok ? T("✓ Coincide con el resultado por el método de los nodos.") : T("✗ No coincide con el método de los nodos: revisa el corte.")}</p>`;
+}
+function fuerzasSeccion() {
+  const P = datosParte(), filas = [];
+  for (const cual of ["x", "y"]) {
+    const t = [];
+    for (const f of P.F) { const c = coef(f.d[0], f.d[1], cual); if (c) t.push(`${c.s < 0 ? "−" : "+"} ${c.t ? `(${c.t})·` : ""}${fsub("F", f.nom)}`); }
+    for (const R of P.Rs) { const c = cual === "x" ? R.d[0] : R.d[1]; if (Math.abs(c) < 1e-9) continue;
+      t.push(`${c < 0 ? "−" : "+"} ${Math.abs(Math.abs(c) - 1) < 1e-9 ? "" : `${fmt(Math.abs(c))}·`}${R.sub ? fsub(R.b, R.sub) : R.b}`); }
+    let k = 0; for (const l of P.loads) { const a = l.ang * Math.PI / 180; k += l.mag * (cual === "x" ? Math.cos(a) : Math.sin(a)); }
+    if (Math.abs(k) > 1e-9) t.push(`${k < 0 ? "−" : "+"} ${fmt(Math.abs(k))}`);
+    filas.push(`<div>${cual === "x" ? "+→" : "+↑"}Σ${fsub("F", cual)} = 0: &nbsp;${t.join(" ").replace(/^\+ /, "").replace(/^− /, "−") || "0"} = 0</div>`);
+  }
+  return filas.join("");
+}
+function aparecen(P, excluirObj) {
+  return sec.cortes.map(c => barra(c.id)).filter(b => {
+    const A = node(b.a), d = dirB(b);
+    return Math.abs((P[0] - A.x) * d[1] - (P[1] - A.y) * d[0]) / Math.hypot(...d) > 1e-6 && !(excluirObj && b.id === sec.obj);
+  });
+}
+function clicSierra(px, py) {
+  if (!sec || sec.err) return;
+  if (sec.lado !== null && sec.obj && predecir && !sec.rev.has(sec.obj)) {
+    const c = sec.cortes.find(x => x.id === sec.obj), E = estrategia(c);
+    if (E && E.tipo === "M") {
+      const N = nodoCercano(px, py, 14), P = N ? [N.x, N.y] : [wx(px), wy(py)];
+      const ok = Math.hypot(sx(P[0]) - sx(E.O[0]), sy(P[1]) - sy(E.O[1])) < 14;
+      if (ok) { sec.rev.add(sec.obj); sec.intento = {P, ok: true, msg: T("¡Correcto! Respecto a ese punto, las otras barras cortadas no tienen brazo: solo queda una incógnita.")}; }
+      else {
+        const ap = aparecen(P, true), b = barra(sec.obj), tiene = aparecen(P).some(x => x.id === b.id);
+        sec.intento = {P, ok: false, msg: !tiene ? T`La línea de F${fsubTxt(b)} pasa por ese punto: su brazo es cero y no aparecería en la ecuación.`
+          : ap.length ? T`Respecto a ese punto también aparecería${ap.length > 1 ? "n" : ""} ${ap.map(x => fsub("F", nomBarra(x))).join(T(" y "))}, porque tiene${ap.length > 1 ? "n" : ""} brazo. Busca el punto por donde pasan las líneas de las otras barras cortadas.`
+          : T("Prueba de nuevo.")};
+      }
+      draw(); return;
+    }
+  }
+  const N = nodoCercano(px, py, 1e9);
+  if (!N) return;
+  const p = sec.comp.get(N.id);
+  if (p !== sec.lado) { sec.lado = p; sec.intento = null; toast(T`Parte ${T(sec.nom[p])}: elige una barra cortada en el recuadro`); }
+  draw();
+}
+const fsubTxt = b => `<sub>${nomBarra(b)}</sub>`;
+const apagado = id => sierraOn && sec && !sec.err && sec.lado !== null && sec.comp.get(id) !== sec.lado;
+
+function dibujarSierra(g) {
+  if (!sec) return;
+  const [x1, y1] = sec.p1, [x2, y2] = sec.p2;
+  el("line", {x1: sx(x1), y1: sy(y1), x2: sx(x2), y2: sy(y2), stroke: sec.err ? "var(--bad)" : "var(--ink)", "stroke-width": 2, "stroke-dasharray": "9 5", "stroke-linecap": "round"}, g);
+  const t = el("text", {x: sx(x1), y: sy(y1), "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 20, fill: "var(--ink)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 4,
+    transform: `rotate(${-Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI} ${sx(x1)} ${sy(y1)})`}, g);
+  t.textContent = "✂";
+  if (sec.err) return;
+  for (const c of sec.cortes) {
+    const on = c.id === sec.obj;
+    el("circle", {cx: sx(c.I[0]), cy: sy(c.I[1]), r: on ? 8 : 6, fill: on ? "var(--acc)" : "var(--paper)", stroke: "var(--acc)", "stroke-width": 2}, g);
+  }
+  if (sec.lado === null) {
+    for (const p of [0, 1]) {
+      const [cx, cy] = sec.cen[p];
+      const tt = el("text", {x: sx(cx), y: sy(cy), "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 14, "font-weight": 700, fill: p ? "var(--ink2)" : "var(--acc)",
+        "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 4}, g);
+      tt.textContent = T`Parte ${T(sec.nom[p])}`;
+    }
+    return;
+  }
+  if (sec.obj) {
+    const c = sec.cortes.find(x => x.id === sec.obj), E = estrategia(c);
+    if (E && E.tipo === "M" && (!predecir || sec.rev.has(sec.obj))) {
+      const [Ox, Oy] = E.O;
+      for (const o of E.otros) {
+        const cc = sec.cortes.find(x => x.id === o.id);
+        const ends = [node(o.a), node(o.b)].map(n => [n.x, n.y]).concat(cc ? [cc.I] : []);
+        let far = ends[0]; for (const e of ends) if (Math.hypot(e[0] - Ox, e[1] - Oy) < Math.hypot(far[0] - Ox, far[1] - Oy)) far = e;
+        el("line", {x1: sx(far[0]), y1: sy(far[1]), x2: sx(Ox), y2: sy(Oy), stroke: "var(--acc)", "stroke-width": 1.6, "stroke-dasharray": "5 4"}, g);
+      }
+      el("circle", {cx: sx(Ox), cy: sy(Oy), r: 11, fill: "none", stroke: "var(--acc)", "stroke-width": 2}, g);
+      el("circle", {cx: sx(Ox), cy: sy(Oy), r: 3.5, fill: "var(--acc)"}, g);
+      if (!E.nodo) { const tt = el("text", {x: sx(Ox) + 14, y: sy(Oy) - 14, "font-size": 15, "font-weight": 700, fill: "var(--acc)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 4}, g); tt.textContent = "O"; }
+    }
+  }
+  if (sec.intento && sec.intento.P) {
+    const X = sx(sec.intento.P[0]), Y = sy(sec.intento.P[1]), col = sec.intento.ok ? "var(--ok)" : "var(--bad)";
+    if (!sec.intento.ok) el("path", {d: `M${X - 7} ${Y - 7}L${X + 7} ${Y + 7}M${X + 7} ${Y - 7}L${X - 7} ${Y + 7}`, stroke: col, "stroke-width": 2.6, "stroke-linecap": "round"}, g);
+  }
+}
+
+function svgSeccion(Wd) {
+  const partes = verOtro ? [sec.lado, 1 - sec.lado] : [sec.lado];
+  const [x1, y1] = sec.p1, [x2, y2] = sec.p2, Lc = Math.hypot(x2 - x1, y2 - y1);
+  let nrm = [-(y2 - y1) / Lc, (x2 - x1) / Lc];
+  const c0 = sec.cen[sec.lado];
+  if ((c0[0] - x1) * nrm[0] + (c0[1] - y1) * nrm[1] > 0) nrm = nrm.map(v => -v);
+  const xs = S.nodes.map(n => n.x), ys = S.nodes.map(n => n.y);
+  let gap = 0;
+  const off = p => p === sec.lado ? [0, 0] : [nrm[0] * gap, nrm[1] * gap];
+  let pts = [];
+  let E = null;
+  if (sec.obj) { const c = sec.cortes.find(x => x.id === sec.obj); E = estrategia(c); if (E && E.tipo === "M" && (!predecir || sec.rev.has(sec.obj))) pts.push(E.O); else E = null; }
+  const fijos = pts.slice(), mx = resuelto() ? 128 : 74, my = 58;
+  let X0, X1, Y0, Y1, k;
+  for (let it = 0; it < 4; it++) {
+    pts = fijos.slice();
+    for (const p of partes) { const o = off(p);
+      for (const n of S.nodes) if (sec.comp.get(n.id) === p) pts.push([n.x + o[0], n.y + o[1]]);
+      for (const c of sec.cortes) pts.push([c.I[0] + o[0], c.I[1] + o[1]]); }
+    X0 = Math.min(...pts.map(p => p[0])); X1 = Math.max(...pts.map(p => p[0])); Y0 = Math.min(...pts.map(p => p[1])); Y1 = Math.max(...pts.map(p => p[1]));
+    k = Math.min((Wd - 2 * mx) / Math.max(X1 - X0, 1e-6), (250 - 2 * my) / Math.max(Y1 - Y0, 1e-6));
+    if (partes.length === 1) break;
+    gap = (resuelto() ? 250 : 175) / k;
+  }
+  const m = my;
+  const Hd = Math.max(150, (Y1 - Y0) * k + 2 * m + (resuelto() ? 40 : 14));
+  const usados = [];
+  const libre = (x, y, w, h = 13) => { for (let i = 0; i < 7; i++) { const yy = y + [0, 1, 2, -1, 3, -2, 4][i] * (h + 2);
+      if (!usados.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - yy) < (u[3] + h) / 2)) { usados.push([x, yy, w, h]); return yy; } }
+    usados.push([x, y, w, h]); return y; };
+  const ox = (Wd - (X1 - X0) * k) / 2 - X0 * k, oy = (Hd + (Y1 - Y0) * k) / 2 + Y0 * k;
+  const X = x => ox + x * k, Y = y => oy - y * k;
+  const arrow = (xa, ya, xb, yb, col, w = 2.4) => { const L = Math.hypot(xb - xa, yb - ya), ux = (xb - xa) / L, uy = (yb - ya) / L;
+    return `<line x1="${xa}" y1="${ya}" x2="${xb - ux * 9}" y2="${yb - uy * 9}" stroke="${col}" stroke-width="${w}"/><path d="M${xb} ${yb} L${xb - ux * 12 - uy * 5.5} ${yb - uy * 12 + ux * 5.5} L${xb - ux * 12 + uy * 5.5} ${yb - uy * 12 - ux * 5.5} Z" fill="${col}"/>`; };
+  const txt = (x, y, html, col, anc = "middle", fs = 13) => `<text x="${x}" y="${y}" text-anchor="${anc}" dominant-baseline="middle" font-size="${fs}" fill="${col}" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${html}</text>`;
+  const sb = (b, s) => `${b}<tspan baseline-shift="sub" font-size="10">${s}</tspan>`;
+  let s = T`<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Cuerpo libre de la sección">`;
+  if (E) {
+    for (const o of E.otros) { const c = sec.cortes.find(x => x.id === o.id); if (c) s += `<line x1="${X(c.I[0])}" y1="${Y(c.I[1])}" x2="${X(E.O[0])}" y2="${Y(E.O[1])}" stroke="var(--acc)" stroke-width="1.3" stroke-dasharray="4 4"/>`; }
+    s += `<circle cx="${X(E.O[0])}" cy="${Y(E.O[1])}" r="8" fill="none" stroke="var(--acc)" stroke-width="1.8"/><circle cx="${X(E.O[0])}" cy="${Y(E.O[1])}" r="2.8" fill="var(--acc)"/>`;
+    if (!E.nodo) s += txt(X(E.O[0]) + 12, Y(E.O[1]) - 11, "O", "var(--acc)", "start", 14);
+  }
+  for (const p of partes) {
+    const o = off(p), D = datosParte(p), PX = x => X(x + o[0]), PY = y => Y(y + o[1]);
+    for (const b of S.bars) if (sec.comp.get(b.a) === p && sec.comp.get(b.b) === p && !sec.cortes.some(c => c.id === b.id)) {
+      const A = node(b.a), B = node(b.b); s += `<line x1="${PX(A.x)}" y1="${PY(A.y)}" x2="${PX(B.x)}" y2="${PY(B.y)}" stroke="var(--steel)" stroke-width="5" stroke-linecap="round"/>`; }
+    for (const f of D.F) {
+      const L = Math.hypot(...f.d), ux = f.d[0] / L, uy = -f.d[1] / L, Ix = PX(f.I[0]), Iy = PY(f.I[1]);
+      s += `<line x1="${PX(f.Ni.x)}" y1="${PY(f.Ni.y)}" x2="${Ix}" y2="${Iy}" stroke="var(--steel)" stroke-width="5" stroke-linecap="butt" opacity=".55"/>`;
+      const on = f.b.id === sec.obj, fb = fuerzaSec(f.b.id), ver = fb && (!predecir || sec.rev.has(f.b.id));
+      const anc = Math.abs(ux) < .35 ? "start" : ux > 0 ? "start" : "end", lx = Ix + ux * 44 + (Math.abs(ux) < .35 ? 8 : 0);
+      if (ver) {
+        const v = fb.valor, z = Math.abs(v) < 1e-9, col = z ? "var(--ink2)" : v > 0 ? "var(--ten)" : "var(--com)";
+        s += v < -1e-9 ? arrow(Ix + ux * 38, Iy + uy * 38, Ix + ux * 3, Iy + uy * 3, col, on ? 3.2 : 2.6) : arrow(Ix, Iy, Ix + ux * 36, Iy + uy * 36, col, on ? 3.2 : 2.6);
+        const f4 = x => fmt(+x.toPrecision(4));
+        const vtx = z ? "0" : `${f4(Math.abs(v))} ${UF(Math.abs(v))} ${v > 0 ? "T" : "C"}`;
+        if (verOtro) {
+          s += `<text x="${lx}" y="${libre(lx + (anc === "start" ? 36 : -36), Iy + uy * 40, vtx.length * 7.4, 14)}" text-anchor="${anc}" dominant-baseline="middle" font-size="12.5" font-weight="700" fill="${col}" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${vtx}</text>`;
+          continue;
+        }
+        const yy = libre(lx + (anc === "start" ? 36 : -36), Iy + uy * 44, 76, 32);
+        s += `<text x="${lx}" y="${yy - 7}" text-anchor="${anc}" font-size="13" paint-order="stroke" stroke="var(--paper)" stroke-width="3"><tspan fill="${on ? "var(--acc)" : "var(--ink)"}">${sb("F", f.nom)}</tspan><tspan x="${lx}" dy="16" fill="${col}" font-weight="700">${vtx}</tspan></text>`;
+      } else {
+        s += arrow(Ix, Iy, Ix + ux * 36, Iy + uy * 36, on ? "var(--acc)" : "var(--ink)", on ? 3 : 2.2);
+        s += txt(lx, libre(lx + (anc === "start" ? 14 : -14), Iy + uy * 44, 30), sb("F", f.nom), on ? "var(--acc)" : "var(--ink)", anc, 13.5);
+      }
+    }
+    for (const l of D.loads) {
+      const N = node(l.node), a = l.ang * Math.PI / 180, ux = Math.cos(a), uy = -Math.sin(a), cx = PX(N.x), cy = PY(N.y);
+      const [xa, ya, xb, yb] = l.pos === "sale" ? [cx + ux * 6, cy + uy * 6, cx + ux * 38, cy + uy * 38] : [cx - ux * 38, cy - uy * 38, cx - ux * 6, cy - uy * 6];
+      s += arrow(xa, ya, xb, yb, "var(--load)", 2.3);
+      const [tx, ty] = l.pos === "sale" ? [xb + ux * 10, yb + uy * 10] : [xa - ux * 9, ya - uy * 9];
+      if (p !== sec.lado) continue;
+      const lx2 = tx + (Math.abs(ux) < .35 ? 4 : 0), w2 = `${fmt(l.mag)} ${UF(l.mag)}`.length * 7.4 + 6;
+      s += txt(lx2, libre(lx2 + w2 / 2, ty, w2), `${fmt(l.mag)} ${UF(l.mag)}`, "var(--ink)", Math.abs(ux) < .35 ? "start" : (l.pos === "sale" ? ux : -ux) > 0 ? "start" : "end", 12);
+    }
+    for (const R of D.Rs) {
+      const xr = valorSol(R); if (xr && Math.abs(xr.valor) < 1e-9) continue;
+      const g = xr && xr.valor < 0 ? -1 : 1, ux = R.d[0] * g, uy = -R.d[1] * g, cx = PX(R.N.x), cy = PY(R.N.y);
+      s += arrow(cx - ux * 40, cy - uy * 40, cx - ux * 7, cy - uy * 7, "var(--reac)", 2.8);
+      const vt = Math.abs(ux) < .35, rx = vt ? cx + 7 : cx - ux * 50, ry = vt ? cy - uy * 32 : cy - uy * 50 - 12, ranc = vt ? "start" : -ux > 0 ? "start" : "end";
+      s += txt(rx, libre(rx + (ranc === "start" ? 9 : -9), ry, xr ? 60 : 20), (R.sub ? sb(R.b, R.sub) : R.b) + (xr ? ` = ${xr.valor < 0 ? "−" : ""}${fmt(Math.abs(xr.valor))}` : ""), "var(--reacT)", ranc, 13);
+    }
+    for (const n of S.nodes) if (sec.comp.get(n.id) === p) {
+      s += `<circle cx="${PX(n.x)}" cy="${PY(n.y)}" r="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>`;
+      s += `<text x="${PX(n.x) - 6}" y="${PY(n.y) - 8}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${n.name}</text>`;
+    }
+  }
+  return s + `</svg>`;
+}
+
+function renderSeccion(box) {
+  const cab = t => `<button class="x" id="lupaX" aria-label="Cerrar">×</button>
+    <div class="asa" title="Arrastra para mover el recuadro"><svg viewBox="0 0 14 20" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></g></svg><h3>${t}</h3></div>`;
+  box.hidden = false;
+  const ancho = !!(sec && !sec.err && sec.lado !== null && verOtro);
+  const ok = !!(sec && !sec.err && sec.lado !== null && resuelto());
+  box.style.width = ancho ? (ok ? "660px" : "580px") : (ok ? "430px" : "");
+  const cerrar = () => { $("lupaX").onclick = () => { sierraOn = false; sec = null; metodo = null; draw(); }; };
+  if (!sec || sec.err || sec.lado === null) {
+    box.innerHTML = cab(T("Sierra de secciones")) + (!sec
+      ? T`<p class="nota">Arrastra sobre la armadura para trazar un corte recto que la atraviese de lado a lado. Traza el corte entre los nodos, cortando de preferencia no más de 3 barras.</p>`
+      : sec.err ? `<p class="status bad" style="margin:6px 0 0">${sec.err}</p>`
+      : T`<p class="nota">Barras cortadas: <b>${sec.cortes.map(c => fsub("F", nomBarra(barra(c.id)))).join(", ")}</b>.</p><p class="nota" style="margin-top:6px"><b>Haz clic en la parte que quieres analizar.</b> Conviene la que tenga menos fuerzas aplicadas.</p>${avisoCortes()}`);
+    cerrar(); return;
+  }
+  const D = datosParte(), Wd = ancho ? (resuelto() ? 636 : 556) : (resuelto() ? 406 : 296);
+  const chips = sec.cortes.map(c => { const b = barra(c.id), on = c.id === sec.obj;
+    return `<button class="chip${on ? " on" : ""}" data-obj="${c.id}" aria-pressed="${on}">${fsub("F", nomBarra(b))}</button>`; }).join("");
+  let cuerpo = "";
+  if (sec.obj) {
+    const c = sec.cortes.find(x => x.id === sec.obj), b = barra(c.id), E = estrategia(c), F = fsub("F", nomBarra(b));
+    if (!E) cuerpo = T`<p class="nota">Con este corte, ${F} no se despeja sola con una ecuación: las otras barras cortadas no concurren en un punto ni son paralelas. Prueba con otra barra u otro corte.</p>`;
+    else if (E.tipo === "sola") cuerpo = T`<p class="nota">Es la única barra cortada.</p>`;
+    else if (predecir && !sec.rev.has(sec.obj)) {
+      if (E.tipo === "M") cuerpo = T`<p class="nota" style="color:var(--ink)"><b>¿Respecto a qué punto tomarías momentos para que solo aparezca ${F}?</b> Haz clic en el lienzo.</p>`;
+      else cuerpo = T`<p class="nota" style="color:var(--ink)"><b>${E.otros.map(o => fsub("F", nomBarra(o))).join(T(" y "))} son paralelas. ¿Qué ecuación usarías para despejar solo ${F}?</b></p>
+        <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-pred="M">ΣM respecto a un punto</button><button class="btn" data-pred="F">ΣF perpendicular a las paralelas</button></div>`;
+      if (sec.intento && !sec.intento.ok) cuerpo += `<p class="status bad" style="margin:6px 0 0;font-size:13px">${sec.intento.msg}</p>`;
+      cuerpo += T`<button class="btn" id="secVer" style="margin-top:6px">Mostrar</button>`;
+    } else {
+      if (sec.intento && sec.intento.ok) cuerpo += `<p class="status ok" style="margin:6px 0 0;font-size:13px">${sec.intento.msg}</p>`;
+      const O = E.tipo === "M" ? (E.nodo ? T`al nodo <b>${E.nodo.name}</b>` : T`al punto <b>O</b> = (${fmt(E.O[0])}, ${fmt(E.O[1])}) ${UL()}, fuera de la armadura`) : "";
+      cuerpo += E.tipo === "M"
+        ? T`<p class="nota">Momentos respecto ${O}: ahí se cortan las líneas de ${E.otros.map(o => fsub("F", nomBarra(o))).join(T(" y "))}, que no aparecen. Antihorario positivo.</p>`
+        : T`<p class="nota">Suma de fuerzas perpendicular a ${E.otros.map(o => fsub("F", nomBarra(o))).join(T(" y "))} (paralelas): ellas no aparecen.</p>`;
+      cuerpo += T`<div class="eqs">${ecuacionSeccion(c, E)}</div><p class="nota">Una sola incógnita: ${F}.</p>`;
+    }
+  } else cuerpo = T`<p class="nota">Elige la fuerza que quieres despejar.</p>`;
+  box.innerHTML = cab(T`Cuerpo libre: parte ${T(sec.nom[sec.lado])}`) +
+    T`<p class="nota">${resuelto() ? T("Resuelto: las fuerzas ya despejadas van en su sentido real (salen de la parte: tensión; entran: compresión).") : T("Barras cortadas supuestas en tensión (salen de la parte).")}</p>
+    ${svgSeccion(Wd)}
+    ${verOtro ? T`<p class="nota">Las dos partes reciben fuerzas iguales y opuestas en cada barra cortada (tercera ley de Newton).</p>` : ""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn" id="secOtro" aria-pressed="${verOtro}">${verOtro ? T("Ver solo esta parte") : T("Ver el otro lado")}</button><button class="btn" id="secCambiar">Cambiar de parte</button></div>
+    <p class="nota">${D.Rs.length ? T`Las reacciones se toman del cuerpo libre de la armadura completa (se calculan primero).` : T`Esta parte no tiene apoyos: no hacen falta las reacciones.`}</p>
+    ${avisoCortes()}
+    <label class="chk" style="min-height:26px;font-size:14px"><input type="checkbox" id="secPred" ${predecir ? "checked" : ""}> Predecir primero</label>
+    <div style="font-size:14px;margin:4px 0 2px">Despejar: <span class="chips">${chips}</span></div>
+    ${cuerpo}
+    <label class="chk" style="min-height:26px;font-size:14px;margin-top:4px"><input type="checkbox" id="secFS" ${verFS ? "checked" : ""}> ΣF<sub>x</sub> y ΣF<sub>y</sub> de la parte</label>
+    ${verFS ? `<div class="eqs">${fuerzasSeccion()}</div>` : ""}`;
+  cerrar();
+  for (const bt of box.querySelectorAll("[data-obj]")) bt.onclick = () => { sec.obj = +bt.dataset.obj; sec.intento = null; draw(); };
+  for (const bt of box.querySelectorAll("[data-pred]")) bt.onclick = () => {
+    if (bt.dataset.pred === "F") { sec.rev.add(sec.obj); sec.intento = {P: [0, 0], ok: true, msg: T("¡Correcto! Al proyectar sobre la perpendicular, las dos paralelas no tienen componente.")}; sec.intento.P = null; }
+    else sec.intento = {P: null, ok: false, msg: T("Las líneas de las dos paralelas no se cortan: no hay un punto respecto al cual ambas desaparezcan.")};
+    draw(); };
+  if ($("secVer")) $("secVer").onclick = () => { sec.rev.add(sec.obj); sec.intento = null; draw(); };
+  $("secOtro").onclick = () => { verOtro = !verOtro; draw(); };
+  $("secCambiar").onclick = () => { sec.lado = 1 - sec.lado; sec.intento = null; draw(); };
+  $("secPred").onchange = () => { predecir = $("secPred").checked; sec.intento = null; draw(); };
+  $("secFS").onchange = () => { verFS = $("secFS").checked; draw(); };
+}
+function avisoCortes() {
+  const k = sec.cortes.length;
+  return k > 3 ? T`<p class="status bad" style="margin:6px 0;font-size:13px">Cortaste ${k} barras: hay ${k} incógnitas y solo 3 ecuaciones. Solo se despeja sola una fuerza si las demás barras cortadas concurren en un punto.</p>` : "";
+}
+
+// ======================================================================
+// 10.- EXACT CALCULATION OF REACTIONS AND FORCES
+// ======================================================================
+let motor = null, motorEstado = "apagado", motorError = "", sol = null, pedido = null;
+const datosMotor = () => JSON.stringify({nodes: S.nodes.map(n => ({id: n.id, x: n.x, y: n.y, name: n.name})),
+  bars: S.bars.map(b => ({id: b.id, a: b.a, b: b.b})), sup: S.sup.map(s => ({id: s.id, node: s.node, type: s.type, ang: s.ang || 0})),
+  loads: S.loads.map(l => ({id: l.id, node: l.node, mag: l.mag, ang: l.ang}))});
+// The exact calculation (rationals and radicals) runs in a Web Worker with Python and SymPy (Pyodide).
+function iniciarMotor() {
+  if (motor) return;
+  try { motor = new Worker("motor-worker.js"); } catch (e) { motorEstado = "error"; motorError = String(e); return; }
+  motorEstado = "cargando";
+  motor.onmessage = e => {
+    const d = e.data;
+    if (d.tipo === "listo") { motorEstado = "listo"; }
+    else if (d.tipo === "error") { motorEstado = "error"; motorError = d.error; pedido = null; toast(T("No se pudo preparar el cálculo")); }
+    else if (d.tipo === "resultado" && pedido && d.id === pedido.id) {
+      if (d.error) { toast(T("No se pudo resolver esta armadura")); sol = null; }
+      else { sol = {firma: pedido.firma, res: JSON.parse(d.res)}; verSupuesto = false; metodo = null; sierraOn = false; sec = null; lupa = null; $("oReac").checked = true; }
+      pedido = null;
+    }
+    draw();
+  };
+  motor.onerror = e => { motorEstado = "error"; motorError = e.message || T("el navegador no permitió iniciar el motor"); pedido = null; draw(); };
+}
+let pedidos = 0;
+function resolver() {
+  if (modo !== "analizar") return;
+  if (!S.bars.length || !S.sup.length) return toast(T("Faltan barras o apoyos"));
+  iniciarMotor();
+  if (motorEstado === "error") { draw(); return; }
+  const datos = datosMotor();
+  pedido = {id: ++pedidos, firma: datos};
+  motor.postMessage({id: pedido.id, datos});
+  draw();
+}
+let metodo = null;
+let verSupuesto = false;
+const resuelto = () => !!(sol && sol.res.ok && !verSupuesto);
+let hlBarra = null;
+const fuerzaSec = id => resuelto() && sol.res.barras ? sol.res.barras[String(id)] || null : null;
+const fuerzaBarra = id => movilOn && movil && !movil.err ? movilValor(efecto(movil.bars.get(id) || [], movil.s)) : metodo === "nodos" ? fuerzaSec(id) : null;
+function tablaBarras() {
+  if (!resuelto() || metodo !== "nodos") return "";
+  const filas = S.bars.map(b => ({b, f: fuerzaBarra(b.id), n: nomBarra(b)})).filter(x => x.f).sort((p, q) => p.n.localeCompare(q.n));
+  return T`<h2 style="margin:12px 0 2px">Fuerzas en las barras</h2>
+    <div class="ley"><span><i style="border-color:var(--ten)"></i>Tensión (T)</span><span><i style="border-color:var(--com)"></i>Compresión (C)</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>Fuerza cero</span></div>
+    <table class="tbf">${filas.map(({b, f, n}) => { const v = f.valor, z = Math.abs(v) < 1e-9;
+      return `<tr data-hl="${b.id}"${hlBarra === b.id ? ' class="on"' : ""}><td>${fsub("F", n)}</td><td>${z ? "0" : `${exactoTxt({texto: f.texto.replace(/^[−-]/, ""), valor: Math.abs(v)})} ${UF(Math.abs(v))}`}</td><td style="color:${z ? "var(--ink2)" : v > 0 ? "var(--ten)" : "var(--com)"}">${z ? "" : v > 0 ? "T" : "C"}</td></tr>`; }).join("")}</table>
+    <p class="muted" style="margin:6px 0 0">Se supuso tensión en todas las barras: ${fsub("F", "")} positiva indica tensión y ${fsub("F", "")} negativa, compresión.</p>`;
+}
+const valorSol = R => {
+  if (movilOn && movil && !movil.err) { const l = movil.reac.get(R.b + (R.sub ? "_" + R.sub : "")); return l ? movilValor(efecto(l, movil.s)) : null; }
+  if (!resuelto()) return null;
+  const x = sol.res.reacciones.find(q => q.nombre === R.b + (R.sub ? "_" + R.sub : ""));
+  return x || null;
+};
+function sentido(R, v) {
+  const d = v < 0 ? R.d.map(c => -c) : R.d;
+  if (Math.abs(d[1]) < 1e-9) return d[0] > 0 ? T("hacia la derecha") : T("hacia la izquierda");
+  if (Math.abs(d[0]) < 1e-9) return d[1] > 0 ? T("hacia arriba") : T("hacia abajo");
+  return T("normal a la superficie de apoyo");
+}
+const exactoTxt = x => (/^[−-]?\d+$/.test(x.texto) ? fmt(x.valor) : `${x.texto} ≈ ${fmt(x.valor)}`).replace(/-/g, "−");
+function guiaMetodo() {
+  if (!metodo) return T`<p class="status ok" style="margin:10px 0 0"><b>Paso 2:</b> elige el método. «Nodos» calcula todas las fuerzas; «Secciones» corta la armadura para hallar barras en particular.</p>`;
+  if (metodo === "secciones") return T`<p class="status" style="margin:10px 0 0"><b>Método de secciones:</b> traza el corte sobre la armadura, elige la parte y despeja la barra que buscas en el recuadro.</p>`;
+  return "";
+}
+function copiarResultados() {
+  if (!resuelto()) return;
+  const dec = (1.5).toLocaleString().includes(",") ? "," : ".";
+  const num = v => String(Math.round(v * 1e6) / 1e6).replace(".", dec);
+  const ex = t => t.replace(/-/g, "−").replace(/\//g, " / ");
+  const filas = [[T("Kit de Construcción de Armaduras — resultados")], [T`Unidades: ${UF()} y ${UL()}. Convención: reacciones en el sentido supuesto; barras con tensión positiva.`], [],
+    [T("Reacción"), T("Valor exacto"), T("Valor"), T("Sentido real")]];
+  for (const R of S.sup.flatMap(reaccionesDe)) { const x = valorSol(R); if (!x) continue;
+    filas.push([R.b + (R.sub ? "_" + R.sub : ""), ex(x.texto), num(x.valor), Math.abs(x.valor) < 1e-9 ? "—" : sentido(R, x.valor)]); }
+  if (metodo === "nodos") {
+    filas.push([], [T("Barra"), T("Valor exacto"), T("Valor"), T("Tipo")]);
+    for (const b of [...S.bars].sort((p, q) => nomBarra(p).localeCompare(nomBarra(q)))) { const f = fuerzaBarra(b.id); if (!f) continue;
+      filas.push(["F_" + nomBarra(b), ex(f.texto), num(f.valor), Math.abs(f.valor) < 1e-9 ? "cero" : f.valor > 0 ? "T" : "C"]); }
+  }
+  const txt = filas.map(f => f.join("\t")).join("\n");
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const html = `<table>${filas.map(f => `<tr>${f.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  const ok = () => toast(T`Resultados copiados: pégalos en Excel o en Word`);
+  const manual = () => { $("dlgT").textContent = T("Copia este texto y pégalo en Excel o en Word"); $("dlgTx").value = txt; $("dlgOk").hidden = true; $("dlg").showModal(); };
+  try {
+    if (window.ClipboardItem && navigator.clipboard.write)
+      navigator.clipboard.write([new ClipboardItem({"text/plain": new Blob([txt], {type: "text/plain"}), "text/html": new Blob([html], {type: "text/html"})})]).then(ok, () => navigator.clipboard.writeText(txt).then(ok, manual));
+    else navigator.clipboard.writeText(txt).then(ok, manual);
+  } catch (e) { manual(); }
+}
+function tMotivo(t) {
+  if (idioma !== "en") return t;
+  let m = t.match(/^En el nodo (\w+) todas las barras \(y reacciones\) están en una misma recta/);
+  if (m) return `At joint ${m[1]} all members (and reactions) lie on one line: the joint cannot resist forces perpendicular to it.`;
+  m = t.match(/^m \+ r = (\d+) > 2n = (\d+)/);
+  if (m) return `m + r = ${m[1]} > 2n = ${m[2]}: there are more unknowns than equations.`;
+  return T(t);
+}
+function bloqueResultado() {
+  if (pedido) return `<p class="status" style="margin:8px 0 0">${motorEstado === "cargando" ? T("Preparando el cálculo… la primera vez tarda unos segundos.") : T("Resolviendo…")}</p>`;
+  if (motorEstado === "error") return T`<p class="status bad" style="margin:8px 0 0">No se pudo preparar el cálculo en este navegador. Prueba con una versión reciente de Chrome, Edge o Firefox.</p>`;
+  if (!sol) return "";
+  const r = sol.res;
+  if (r.ok && verSupuesto) return T`<p class="status" style="margin:8px 0 0">Vista supuesta: la armadura ya está resuelta. Cambia a «Resuelto» para ver los valores.</p>`;
+  if (!r.ok) return T`<h2 style="margin:12px 0 4px">Resultado</h2><p class="status bad" style="margin:0"><b>${r.estado === "inestable" ? T("Inestable") : T("Hiperestática")}</b>${r.m + r.r === 2 * r.n ? T(" aunque m + r = 2n.") : `: m + r = ${r.m + r.r} ${r.m + r.r < 2 * r.n ? "<" : ">"} 2n = ${2 * r.n}.`}</p>
+    <ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px">${r.motivos.map(t => `<li>${tMotivo(t)}</li>`).join("")}</ul>`;
+  const filas = S.sup.flatMap(reaccionesDe).map(R => {
+    const x = valorSol(R); if (!x) return "";
+    const nom = R.sub ? fsub(R.b, R.sub) : R.b, v = x.valor;
+    const inter = Math.abs(v) < 1e-9 ? T("no hay reacción en esa dirección")
+      : `${fmt(Math.abs(v))} ${UF(Math.abs(v))} ${sentido(R, v)}${v < 0 ? T(" (contrario al supuesto)") : ""}`;
+    return `<div>${nom} = ${exactoTxt(x)} ${UF(v)} <span class="int">→ ${inter}</span></div>`;
+  }).join("");
+  return T`<h2 style="margin:12px 0 4px">Resultado</h2><p class="status ok" style="margin:0 0 4px">Isostática y estable: m + r = 2n = ${2 * r.n} y las ${2 * r.n} ecuaciones son independientes.</p>
+    <div class="res">${filas}</div><p class="muted" style="margin:6px 0 0">Un valor negativo indica que la reacción actúa en sentido contrario al supuesto. En el lienzo se dibuja en su sentido real.</p>${guiaMetodo()}${tablaBarras()}
+    <button class="btn" id="bCopiarRes" style="margin-top:10px;width:100%" title="Copia las reacciones${metodo === "nodos" ? T(" y las fuerzas en las barras") : ""} para pegarlas en Excel o en Word">📋 Copiar resultados</button>`;
+}
+
+// ======================================================================
+// 11.- MOVING LOAD AND INFLUENCE LINES
+// ======================================================================
+const VEHICULOS = {
+  unit: {t: "Carga unitaria", si: [[1, 0]], us: [[1, 0]]},
+  auto: {t: "Auto liviano", si: [[8, 0], [7, 2.6]], us: [[1.8, 0], [1.6, 8.5]]},
+  c2: {t: "Camión de 2 ejes", si: [[35, 0], [145, 4.3]], us: [[8, 0], [32, 14]]},
+  c3: {t: "Camión de 3 ejes", si: [[35, 0], [145, 4.3], [145, 8.6]], us: [[8, 0], [32, 14], [32, 28]]},
+  tan: {t: "Tándem", si: [[110, 0], [110, 1.2]], us: [[25, 0], [25, 4]]}};
+let movilOn = false, movil = null, anim = 0;
+function ejes() {
+  const u = opt().uni, v = VEHICULOS[movil.veh];
+  if (movil.veh === "unit") return [[1, 0]];
+  return u === "si" ? v.si : u === "kip" ? v.us : v.us.map(([w, d]) => [w * 1000, d]);
+}
+function resolverLineal(A, b) {
+  const n = A.length, M = A.map((f, i) => [...f, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let i = c + 1; i < n; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i;
+    if (Math.abs(M[p][c]) < 1e-9) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let i = 0; i < n; i++) if (i !== c && M[i][c]) { const f = M[i][c] / M[c][c]; for (let k = c; k <= n; k++) M[i][k] -= f * M[c][k]; }
+  }
+  return M.map((f, i) => f[n] / f[i]);
+}
+// Influence line: unit load at each deck joint; any position follows by superposition.
+function prepararMovil(tab) {
+  const R = {tab, err: null, veh: movil ? movil.veh : "unit", bar: movil ? movil.bar : null};
+  const ys = S.nodes.map(n => n.y), yt = tab === "sup" ? Math.max(...ys) : Math.min(...ys);
+  const dk = S.nodes.filter(n => Math.abs(n.y - yt) < 1e-6).sort((p, q) => p.x - q.x);
+  R.hayArriba = S.nodes.filter(n => Math.abs(n.y - Math.max(...ys)) < 1e-6).length >= 2 && Math.max(...ys) > Math.min(...ys) + 1e-6;
+  if (dk.length < 2) { R.err = T("El tablero necesita al menos dos nodos a la misma altura."); return R; }
+  R.dk = dk.map(n => n.id); R.xs = dk.map(n => n.x); R.y = yt;
+  const Rs = S.sup.flatMap(s => reaccionesDe(s).map(r => Object.assign({}, r, {node: s.node})));
+  const n = S.nodes.length, m = S.bars.length, idx = new Map(S.nodes.map((q, i) => [q.id, i]));
+  if (m + Rs.length !== 2 * n) { R.err = T`m + r = ${m + Rs.length} y 2n = ${2 * n}: la carga móvil necesita una armadura isostática.`; return R; }
+  const A = Array.from({length: 2 * n}, () => new Array(2 * n).fill(0));
+  S.bars.forEach((b, j) => { for (const [p, q] of [[b.a, b.b], [b.b, b.a]]) { const P = node(p), Q = node(q), L = Math.hypot(Q.x - P.x, Q.y - P.y), i = idx.get(p);
+    A[2 * i][j] += (Q.x - P.x) / L; A[2 * i + 1][j] += (Q.y - P.y) / L; } });
+  Rs.forEach((r, k) => { const i = idx.get(r.node); A[2 * i][m + k] += r.d[0]; A[2 * i + 1][m + k] += r.d[1]; });
+  R.bars = new Map(S.bars.map(b => [b.id, []])); R.reac = new Map(Rs.map(r => [r.b + (r.sub ? "_" + r.sub : ""), []]));
+  for (const id of R.dk) {
+    const b = new Array(2 * n).fill(0); b[2 * idx.get(id) + 1] = 1;
+    const x = resolverLineal(A, b);
+    if (!x) { R.err = T("La armadura es inestable: no se pueden calcular las líneas de influencia."); return R; }
+    S.bars.forEach((bb, j) => R.bars.get(bb.id).push(Math.abs(x[j]) < 1e-10 ? 0 : x[j]));
+    Rs.forEach((r, k) => R.reac.get(r.b + (r.sub ? "_" + r.sub : "")).push(Math.abs(x[m + k]) < 1e-10 ? 0 : x[m + k]));
+  }
+  R.s = R.xs[0];
+  return R;
+}
+const largoVeh = () => Math.max(...ejes().map(e => e[1]));
+const rangoS = () => [movil.xs[0], movil.xs[movil.xs.length - 1] + largoVeh()];
+// Between joints the load is shared as in a simple beam (stringers supported at the joints).
+function influencia(lista, x) {
+  const xs = movil.xs; if (x < xs[0] - 1e-9 || x > xs[xs.length - 1] + 1e-9) return 0;
+  let i = 0; while (i < xs.length - 2 && x > xs[i + 1]) i++;
+  const t = (x - xs[i]) / (xs[i + 1] - xs[i]); return lista[i] * (1 - t) + lista[i + 1] * t;
+}
+const efecto = (lista, s) => ejes().reduce((a, [w, d]) => a + w * influencia(lista, s - d), 0);
+const movilValor = v => ({valor: Math.abs(v) < 1e-9 ? 0 : v, texto: fmt(v)});
+// Maxima: every position is checked, including those that place an axle over a joint.
+function extremos(lista) {
+  const [a, b] = rangoS(), P = [];
+  for (let k = 0; k <= 600; k++) P.push(a + (b - a) * k / 600);
+  for (const x of movil.xs) for (const [, d] of ejes()) P.push(x + d);
+  let mx = {v: 0, s: null}, mn = {v: 0, s: null};
+  for (const s of P) { if (s < a - 1e-9 || s > b + 1e-9) continue; const v = efecto(lista, s); if (v > mx.v + 1e-9) mx = {v, s}; if (v < mn.v - 1e-9) mn = {v, s}; }
+  return {mx, mn};
+}
+function dibujarVehiculo(g) {
+  if (!movil || movil.err) return;
+  const Y = sy(movil.y), r = Math.max(5, Math.min(9, view.k * .09));
+  let d = ""; movil.dk.forEach((id, i) => { const N = node(id); d += `${i ? "L" : "M"}${sx(N.x)} ${Y}`; });
+  el("path", {d, fill: "none", stroke: "var(--acc)", "stroke-width": 3, "stroke-dasharray": "2 6", "stroke-linecap": "round", opacity: .8}, g);
+  const E = ejes(), s = movil.s, x0 = movil.xs[0], x1 = movil.xs[movil.xs.length - 1];
+  const gv = el("g", {"data-t": "veh", style: "cursor:ew-resize"}, g);
+  el("title", {}, gv).textContent = T("Arrastra el vehículo a lo largo del tablero");
+  const xs = E.map(([, dd]) => sx(s - dd)), top = Y - r - 26;
+  if (E.length > 1) el("line", {x1: Math.min(...xs) - 6, y1: top, x2: Math.max(...xs) + 6, y2: top, stroke: "var(--acc)", "stroke-width": 3, "stroke-linecap": "round"}, gv);
+  el("rect", {x: Math.min(...xs) - 18, y: top - 26, width: Math.max(...xs) - Math.min(...xs) + 36, height: 64, fill: "transparent"}, gv);
+  E.forEach(([w, dd], i) => {
+    const xe = s - dd, X = sx(xe), fuera = xe < x0 - 1e-9 || xe > x1 + 1e-9;
+    const gg = el("g", {opacity: fuera ? .35 : 1}, gv);
+    el("line", {x1: X, y1: top, x2: X, y2: Y - r - 14, stroke: "var(--acc)", "stroke-width": 2.8}, gg);
+    el("path", {d: `M${X} ${Y - r - 3} L${X - 6} ${Y - r - 15} L${X + 6} ${Y - r - 15} Z`, fill: "var(--acc)"}, gg);
+    const t = el("text", {x: X, y: top - 6, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "var(--acc)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 3}, gg);
+    t.textContent = movil.veh === "unit" ? `1 ${UF(1)}` : `${fmt(w)}`;
+  });
+}
+const SILUETAS = {
+  auto: {r: .33, cuerpos: [[[.9, .35], [.9, .75], [.4, .85], [-.3, 1.45], [-2.1, 1.45], [-2.8, .9], [-3.5, .85], [-3.5, .35]]]},
+  c2: {cuerpos: [[[1.3, .5], [1.3, 2], [.9, 2.7], [-.6, 2.7], [-.6, .5]], [[-.8, .6], [-.8, 3.2], [-6, 3.2], [-6, .6]]]},
+  c3: {cuerpos: [[[1.2, .5], [1.2, 2.1], [.8, 2.8], [-1, 2.8], [-1, .5]], [[1.2, .5], [1.2, .9], [-5, .9], [-5, .5]], [[-3.4, 1.1], [-3.4, 3.5], [-10.2, 3.5], [-10.2, 1.1]]]},
+  tan: {cuerpos: [[[2.6, .8], [2.6, 3.2], [-3.4, 3.2], [-3.4, .8]], [[2.6, .7], [3.7, .7], [3.7, .9], [2.6, .9]]]}};
+function siluetaVehiculo(g) {
+  if (!movil || movil.err || !SILUETAS[movil.veh]) return;
+  const f = opt().uni === "si" ? 1 : 3.281, k = view.k * f, Y = sy(movil.y);
+  const alto = Math.max(...S.nodes.map(n => n.y)) - movil.y;
+  const fy = alto > 1e-6 ? Math.min(1, alto * view.k * .9 / (3.5 * k)) : 1;
+  const X = x => sx(movil.s) + x * k, Yv = y => Y - y * k * fy;
+  const gg = el("g", {"pointer-events": "none", opacity: .9}, g);
+  for (const c of SILUETAS[movil.veh].cuerpos)
+    el("path", {d: "M" + c.map(([x, y]) => `${X(x)} ${Yv(y)}`).join("L") + "Z", fill: "var(--acc)", "fill-opacity": .13, stroke: "var(--acc)", "stroke-opacity": .75, "stroke-width": 1.6, "stroke-linejoin": "round"}, gg);
+  const rr = SILUETAS[movil.veh].r || .5;
+  for (const [, d] of ejes()) el("ellipse", {cx: X(-d / f), cy: Yv(rr), rx: rr * k, ry: rr * k * fy, fill: "var(--paper)", "fill-opacity": .7, stroke: "var(--acc)", "stroke-opacity": .75, "stroke-width": 1.6}, gg);
+}
+function renderMovil(box) {
+  box.hidden = false; box.style.width = "350px";
+  const cab = T`<button class="x" id="lupaX" aria-label="Cerrar">×</button>
+    <div class="asa" title="Arrastra para mover el recuadro"><svg viewBox="0 0 14 20" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></g></svg><h3>🚚 Carga móvil</h3></div>`;
+  const clave = JSON.stringify([movil.veh, movil.tab, movil.bar, movil.err, opt().uni, S.bars.length]);
+  if (box.dataset.clave !== clave || !box.querySelector("#mvS")) {
+    box.dataset.clave = clave;
+    if (movil.err) { box.innerHTML = cab + `<p class="status bad" style="margin:8px 0 0">${movil.err}</p>`; $("lupaX").onclick = salirMovil; return; }
+    const v = VEHICULOS[movil.veh], E = ejes(), [a, b] = rangoS();
+    const desc = movil.veh === "unit" ? T`1 ${UF(1)} que recorre el tablero` : T`${E.map(e => fmt(e[0])).join(" + ")} ${UF()} · ejes a ${E.slice(1).map((e, i) => fmt(e[1] - E[i][1])).join(T(" y "))} ${UL()}`;
+    let h = cab + T`<label class="ed" style="display:block"><label style="grid-template-columns:80px 1fr"><span>Vehículo</span><select id="mvVeh">${Object.entries(VEHICULOS).map(([k, x]) => `<option value="${k}" ${k === movil.veh ? "selected" : ""}>${T(x.t)}</option>`).join("")}</select></label>
+      ${movil.hayArriba ? T`<label style="grid-template-columns:80px 1fr"><span>Tablero</span><select id="mvTab"><option value="inf" ${movil.tab === "inf" ? "selected" : ""}>Cuerda inferior</option><option value="sup" ${movil.tab === "sup" ? "selected" : ""}>Cuerda superior</option></select></label>` : ""}</label>
+      <p class="nota" style="margin:2px 0 6px">${desc}.${movil.veh === "unit" ? "" : T(" Valores de ejemplo; no representan una norma de diseño.")}</p>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="mvPlay" style="min-width:44px" aria-label="Recorrer el puente">▶</button>
+      <input type="range" id="mvS" min="${a}" max="${b}" step="${(b - a) / 400}" value="${movil.s}" style="flex:1" aria-label="Posición del vehículo"></div>
+      <p class="nota" id="mvPos" style="margin:2px 0 6px"></p>`;
+    if (movil.bar && barra(movil.bar)) {
+      const lst = movil.bars.get(movil.bar), nom = fsub("F", nomBarra(barra(movil.bar)));
+      const W = 320, Hc = 150, ml = 40, mr = 10, mt = 14, mb = 24, xs = movil.xs;
+      const lo = Math.min(0, ...lst), hi = Math.max(0, ...lst), pad = (hi - lo || 1) * .12;
+      const X = x => ml + (x - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - ml - mr), Yc = v => mt + (hi + pad - v) / (hi - lo + 2 * pad) * (Hc - mt - mb);
+      const pts = xs.map((x, i) => `${X(x)} ${Yc(lst[i])}`).join(" L");
+      let c = T`<svg viewBox="0 0 ${W} ${Hc}" role="img" aria-label="Línea de influencia de la barra">`;
+      c += `<defs><clipPath id="mvArr"><rect x="0" y="0" width="${W}" height="${Yc(0)}"/></clipPath><clipPath id="mvAb"><rect x="0" y="${Yc(0)}" width="${W}" height="${Hc}"/></clipPath></defs>`;
+      const area = `M${X(xs[0])} ${Yc(0)} L${pts} L${X(xs[xs.length - 1])} ${Yc(0)} Z`;
+      c += `<path d="${area}" fill="var(--ten)" fill-opacity=".18" clip-path="url(#mvArr)"/><path d="${area}" fill="var(--com)" fill-opacity=".18" clip-path="url(#mvAb)"/>`;
+      c += `<line x1="${ml}" y1="${Yc(0)}" x2="${W - mr}" y2="${Yc(0)}" stroke="var(--ink2)" stroke-width="1"/>`;
+      c += `<path d="M${pts}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+      for (const v of [hi, lo]) if (Math.abs(v) > 1e-9) c += `<text x="${ml - 5}" y="${Yc(v)}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="var(--ink2)">${fmt(v).replace("-", "−")}</text>`;
+      c += `<text x="${ml - 5}" y="${Yc(0)}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="var(--ink2)">0</text>`;
+      movil.dk.forEach((id, i) => { c += `<text x="${X(xs[i])}" y="${Hc - 6}" text-anchor="middle" font-size="11" fill="var(--ink2)">${node(id).name}</text>`; });
+      c += `<g id="mvMarca"></g></svg>`;
+      const ex = extremos(lst), U = UF(), pos = q => q === null ? "" : T` · eje delantero en x = ${fmt(q)} ${UL()}`;
+      h += T`<h3 style="font-size:14px;margin:8px 0 2px">Línea de influencia de ${nom}</h3>
+        <p class="nota" style="margin:0 0 2px">Fuerza en la barra por cada ${UF(1)} de carga, según dónde esté la carga. Arriba del eje: tensión; abajo: compresión.</p>
+        ${c}
+        <div class="res" id="mvVal"></div>
+        <div class="res"><div>Máx. tensión: <b style="color:var(--ten)">${ex.mx.s === null ? T("no hay") : `${fmt(ex.mx.v)} ${U} T`}</b><span class="int">${pos(ex.mx.s)}</span></div>
+        <div>Máx. compresión: <b style="color:var(--com)">${ex.mn.s === null ? T("no hay") : `${fmt(-ex.mn.v)} ${U} C`}</b><span class="int">${pos(ex.mn.s)}</span></div></div>`;
+      movil.chart = {X, Yc, lst};
+    } else { h += T`<p class="status" style="margin:8px 0 0">Haz clic en una barra para ver su línea de influencia.</p>`; movil.chart = null; }
+    box.innerHTML = h;
+    $("lupaX").onclick = salirMovil;
+    $("mvVeh").onchange = () => { pararAnim(); movil.veh = $("mvVeh").value; movil.s = Math.min(Math.max(movil.s, rangoS()[0]), rangoS()[1]); draw(); };
+    if ($("mvTab")) $("mvTab").onchange = () => { pararAnim(); const v = movil.veh, b = movil.bar; movil = prepararMovil($("mvTab").value); movil.veh = v; movil.bar = b; draw(); };
+    $("mvS").oninput = () => { pararAnim(); movil.s = +$("mvS").value; draw(); };
+    $("mvPlay").onclick = () => anim ? pararAnim() : recorrer();
+  }
+  if (movil.err) return;
+  const sl = $("mvS"); if (document.activeElement !== sl) sl.value = movil.s;
+  $("mvPlay").textContent = anim ? "❚❚" : "▶";
+  $("mvPos").textContent = T`Eje delantero en x = ${fmt(movil.s)} ${UL()}`;
+  if (movil.chart && $("mvMarca")) {
+    const {X, Yc, lst} = movil.chart; let mk = "";
+    for (const [, d] of ejes()) { const x = movil.s - d; if (x < movil.xs[0] - 1e-9 || x > movil.xs[movil.xs.length - 1] + 1e-9) continue;
+      mk += `<line x1="${X(x)}" y1="${Yc(0)}" x2="${X(x)}" y2="${Yc(influencia(lst, x))}" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${X(x)}" cy="${Yc(influencia(lst, x))}" r="4.5" fill="var(--acc)" stroke="var(--paper)" stroke-width="2"/>`; }
+    $("mvMarca").innerHTML = mk;
+    const v = efecto(lst, movil.s), z = Math.abs(v) < 1e-9;
+    $("mvVal").innerHTML = T`<div>En esta posición: ${fsub("F", nomBarra(barra(movil.bar)))} = <b style="color:${z ? "var(--ink2)" : v > 0 ? "var(--ten)" : "var(--com)"}">${z ? "0" : `${fmt(Math.abs(v))} ${UF(Math.abs(v))} ${v > 0 ? "T" : "C"}`}</b></div>`;
+  }
+}
+function recorrer() {
+  const [a, b] = rangoS(), dur = 7000, t0 = performance.now(), s0 = movil.s >= b - 1e-9 ? a : movil.s, f0 = (s0 - a) / (b - a);
+  const paso = t => { if (!movilOn || !movil) return pararAnim(); const f = Math.min(1, f0 + (t - t0) / dur); movil.s = a + (b - a) * f; draw(); if (f < 1) anim = requestAnimationFrame(paso); else { anim = 0; draw(); } };
+  anim = requestAnimationFrame(paso); draw();
+}
+function pararAnim() { if (anim) cancelAnimationFrame(anim); anim = 0; }
+function salirMovil() { pararAnim(); movilOn = false; movil = null; $("lupa").dataset.clave = ""; draw(); }
+function entrarMovil() {
+  movilOn = true; metodo = null; sierraOn = false; sec = null; lupa = null; $("oReac").checked = true;
+  movil = prepararMovil("inf");
+  Object.assign($("lupa").style, {left: "", top: "", right: ""}); $("lupa").dataset.clave = "";
+  draw(); if (!movil.err) toast(T("Arrastra el vehículo o pulsa ▶; haz clic en una barra para ver su línea de influencia"));
+}
+
+// ======================================================================
+// 12.- COUNT AND BUILD CHECKLIST
+// ======================================================================
+// Determinacy: m + r = 2n is necessary; rigidity is confirmed by the calculation (independent equations).
+function contar() {
+  const n = S.nodes.length, m = S.bars.length, r = S.sup.reduce((s, a) => s + (a.type === "pin" ? 2 : 1), 0);
+  $("cN").textContent = `${n} / ${MAX_N}`; $("cM").textContent = `${m} / ${MAX_M}`; $("cR").textContent = r;
+  for (const it of document.querySelectorAll('.item[data-k="h"],.item[data-k="v"],.item[data-k="i"]')) it.classList.toggle("off", m >= MAX_M || modo === "analizar");
+  $("cEq").innerHTML = `m + r = <b>${m + r}</b> · 2n = <b>${2 * n}</b>`;
+  const sueltos = S.nodes.filter(x => barsAt(x.id).length <= 1 && !S.sup.some(s => s.node === x.id)).length;
+  const st = $("cSt"); let txt, cls = "";
+  const sp = superpuestas().size;
+  if (!m) txt = T("Arrastra una barra para empezar.");
+  else if (sp) { txt = T("Hay barras superpuestas (en rojo): una barra quedó encima de otra. Mueve o elimina una de ellas."); cls = "bad"; }
+  else if (sueltos) {
+    const nom = S.nodes.filter(x => barsAt(x.id).length <= 1 && !S.sup.some(s => s.node === x.id)).map(x => x.name).join(", ");
+    txt = T`Extremo${sueltos > 1 ? "s" : ""} suelto${sueltos > 1 ? "s" : ""} (en rojo): ${nom}. Un nodo con una sola barra y sin apoyo no puede estar en equilibrio. Arrastra el extremo hasta otro extremo hasta que aparezca el círculo punteado.`; cls = "bad"; }
+  else if (r < 3) { txt = T`Faltan apoyos: se necesitan al menos 3 reacciones (hay ${r}).`; cls = "bad"; }
+  else if (m + r < 2 * n) { const k = 2 * n - m - r; txt = T`Falta${k > 1 ? "n" : ""} ${k} barra${k > 1 ? "s" : ""} o ${k > 1 ? "reacciones" : "reacción"}: la armadura sería inestable.`; cls = "bad"; }
+  else if (m + r > 2 * n) { const k = m + r - 2 * n; txt = T`Sobra${k > 1 ? "n" : ""} ${k}: la armadura sería hiperestática.`; cls = "bad"; }
+  else { txt = sol && sol.res.ok ? T("m + r = 2n y las ecuaciones son independientes: isostática y estable.") : T("m + r = 2n. Lista para el cálculo (la estabilidad se confirmará al resolver)."); cls = "ok"; }
+  st.textContent = txt; st.className = "status " + cls;
+  $("rConteo").textContent = m ? `m + r = ${m + r} · 2n = ${2 * n}${cls === "ok" ? " ✓" : ""}` : ""; $("rConteo").className = "resu " + cls;
+  const nt = nodosSobreBarra().length;
+  if (nt && m) { const d3 = document.createElement("div"); d3.className = "muted"; d3.style.marginTop = "6px";
+    d3.textContent = T`${nt} nodo${nt > 1 ? "s" : ""} sobre una barra sin unir. Selecciónalo y usa «Unir a la barra».`; st.appendChild(d3); }
+  const nc = cruces().length;
+  if (nc && m) { const sp2 = document.createElement("div"); sp2.className = "muted"; sp2.style.marginTop = "6px";
+    sp2.textContent = T`${nc} cruce${nc > 1 ? "s" : ""} sin unión (círculo punteado). Si ahí hay un perno, selecciónalo y usa «Unir en el cruce».`; st.appendChild(sp2); }
+}
+function guia() {
+  const k = t => S.bars.some(b => b.k === t);
+  const r = S.sup.reduce((s, a) => s + (a.type === "pin" ? 2 : 1), 0);
+  const pasos = [
+    [T("Coloca las barras (horizontales, verticales o inclinadas, según la armadura)."), S.bars.length > 0],
+    [T("Une todos los extremos: ninguno en rojo."), S.bars.length && !S.nodes.some(x => barsAt(x.id).length <= 1 && !S.sup.some(s => s.node === x.id))],
+    [T("Coloca los apoyos (articulado y rodillo)."), r >= 3],
+    [T("Aplica las cargas en los nodos."), S.loads.length > 0]];
+  let ahora = pasos.findIndex(p => !p[1]);
+  $("guia").innerHTML = pasos.map((p, i) => `<li class="${p[1] ? "done" : i === ahora ? "now" : ""}"><i>${p[1] ? "✓" : i + 1}</i><span>${p[0]}</span></li>`).join("");
+}
+
+// ======================================================================
+// 13.- MOVEMENT CONSTRAINTS
+// ======================================================================
+// When a joint moves, horizontal and vertical members keep their direction.
+function intentarMover(id, dx, dy, aplicar = true) {
+  for (const [ddx, ddy] of [[dx, dy], [dx, 0], [0, dy]]) {
+    if (Math.abs(ddx) < EPS && Math.abs(ddy) < EPS) continue;
+    const d = new Map([[id, [ddx, ddy]]]), cola = [id];
+    let ok = true;
+    while (cola.length && ok) {
+      const n = cola.shift(), [ex, ey] = d.get(n);
+      for (const b of barsAt(n)) {
+        if (b.k === "i") continue;
+        const o = other(b, n), cur = d.get(o);
+        const need = b.k === "h" ? [null, ey] : [ex, null];
+        if (!cur) { d.set(o, [need[0] ?? 0, need[1] ?? 0]); cola.push(o); }
+        else if ((need[0] !== null && Math.abs(cur[0] - need[0]) > EPS) || (need[1] !== null && Math.abs(cur[1] - need[1]) > EPS)) { ok = false; break; }
+      }
+    }
+    if (!ok) continue;
+    const pos = id2 => { const N = node(id2), e = d.get(id2) || [0, 0]; return [N.x + e[0], N.y + e[1]]; };
+    if (S.bars.some(b => { const p = pos(b.a), q = pos(b.b); return Math.hypot(p[0] - q[0], p[1] - q[1]) < EPS; })) continue;
+    if (aplicar) for (const [k, e] of d) { const N = node(k); N.x = snapR(N.x + e[0]); N.y = snapR(N.y + e[1]); }
+    return [ddx, ddy];
+  }
+  return null;
+}
+const snapR = v => Math.round(v * 1e6) / 1e6;
+
+// Two coincident ends are merged into a single joint (a pin).
+function fusionar(idDe, idA) {
+  for (const b of S.bars) { if (b.a === idDe) b.a = idA; if (b.b === idDe) b.b = idA; }
+  const vistos = new Set();
+  S.bars = S.bars.filter(b => { if (b.a === b.b) return false; const k = [b.a, b.b].sort().join("-"); if (vistos.has(k)) return false; vistos.add(k); return true; });
+  for (const s of S.sup) if (s.node === idDe) s.node = S.sup.some(t => t.node === idA) ? null : idA;
+  S.sup = S.sup.filter(s => s.node !== null);
+  for (const L of S.loads) if (L.node === idDe) L.node = idA;
+  S.nodes = S.nodes.filter(n => n.id !== idDe);
+}
+function limpiarHuerfanos() {
+  S.nodes = S.nodes.filter(n => barsAt(n.id).length);
+  const ids = new Set(S.nodes.map(n => n.id));
+  S.sup = S.sup.filter(s => ids.has(s.node)); S.loads = S.loads.filter(l => ids.has(l.node));
+}
+function autoFusion(ids) {
+  for (const id of ids) {
+    const N = node(id); if (!N) continue;
+    const M = S.nodes.find(m => m.id !== id && Math.abs(m.x - N.x) < EPS && Math.abs(m.y - N.y) < EPS && !barsAt(id).some(b => other(b, id) === m.id));
+    if (M) fusionar(id, M.id);
+  }
+}
+
+// ======================================================================
+// 14.- PIECE CREATION
+// ======================================================================
+function crearPieza(k, x, y) {
+  guardar();
+  x = snapV(x); y = snapV(y);
+  if (k === "h" || k === "v" || k === "i") {
+    if (S.bars.length >= MAX_M) { hist.pop(); toast(T`Límite de ${MAX_M} barras`); return false; }
+    const d = k === "h" ? [2, 0] : k === "v" ? [0, 2] : [1.5, 2];
+    const A = addNode(x, y), B = addNode(snapR(x + d[0]), snapR(y + d[1]));
+    S.bars.push({id: S.seq++, a: A.id, b: B.id, k});
+    autoFusion([A.id, B.id]);
+    if (S.nodes.length > MAX_N) { S = JSON.parse(hist.pop()); toast(T`Límite de ${MAX_N} nodos: une la barra a nodos existentes`); draw(); return false; }
+    sel = {t: "bar", id: S.bars[S.bars.length - 1].id};
+    draw(); return true;
+  }
+  const N = nodoCercano(sx(x), sy(y), 26);
+  if (!N) { hist.pop(); toast(T("Suelta el apoyo o la carga sobre un nodo")); return false; }
+  if (k === "pin" || k === "roller") {
+    const prev = S.sup.find(s => s.node === N.id);
+    if (prev) { prev.type = k; sel = {t: "sup", id: prev.id}; }
+    else { S.sup.push({id: S.seq++, node: N.id, type: k, ang: 0}); sel = {t: "sup", id: S.sup[S.sup.length - 1].id}; }
+  } else {
+    S.loads.push({id: S.seq++, node: N.id, mag: 10, ang: -90, pos: ladoCarga(N.id, -90)}); sel = {t: "load", id: S.loads[S.loads.length - 1].id};
+  }
+  draw(); return true;
+}
+function nodoCercano(px, py, rad, excluir) {
+  let best = null, bd = rad;
+  for (const n of S.nodes) {
+    if (excluir && excluir.has(n.id)) continue;
+    const d = Math.hypot(sx(n.x) - px, sy(n.y) - py);
+    if (d < bd) { bd = d; best = n; }
+  }
+  return best;
+}
+
+// ======================================================================
+// 15.- DRAGGING FROM THE PALETTE
+// ======================================================================
+let fantasma = null;
+for (const it of document.querySelectorAll(".item")) {
+  it.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const k = it.dataset.k, x0 = e.clientX, y0 = e.clientY;
+    let movido = false;
+    fantasma = it.querySelector("svg").cloneNode(true);
+    Object.assign(fantasma.style, {position: "fixed", width: "96px", height: "40px", pointerEvents: "none", opacity: .85, zIndex: 20, left: (x0 - 48) + "px", top: (y0 - 20) + "px"});
+    document.body.appendChild(fantasma);
+    const mv = ev => { movido = movido || Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6; fantasma.style.left = (ev.clientX - 48) + "px"; fantasma.style.top = (ev.clientY - 20) + "px"; };
+    const up = ev => {
+      removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancelar);
+      fantasma.remove(); fantasma = null;
+      const R = cv.getBoundingClientRect();
+      if (!movido) { colocarCentro(k); return; }
+      if (ev.clientX >= R.left && ev.clientX <= R.right && ev.clientY >= R.top && ev.clientY <= R.bottom) {
+        let px = ev.clientX - R.left, py = ev.clientY - R.top;
+        if (k === "h") px -= view.k; if (k === "v") py += view.k; if (k === "i") { px -= .75 * view.k; py += view.k; }
+        crearPieza(k, wx(px), wy(py));
+      }
+    };
+    const cancelar = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancelar); if (fantasma) { fantasma.remove(); fantasma = null; } };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", cancelar);
+  });
+  it.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); colocarCentro(it.dataset.k); } });
+}
+function colocarCentro(k) {
+  if (["pin", "roller", "load"].includes(k)) {
+    if (sel && sel.t === "node") { const N = node(sel.id); crearPieza(k, N.x, N.y); }
+    else toast(T("Selecciona un nodo y vuelve a hacer clic, o arrastra la pieza sobre el nodo"));
+    return;
+  }
+  crearPieza(k, wx(W() / 2) - (k === "h" ? 1 : 0), wy(H() / 2));
+}
+
+// ======================================================================
+// 16.- CANVAS INTERACTION (MOUSE AND TOUCH)
+// ======================================================================
+let drag = null;
+const dedos = new Map();
+function iniciarPinza() {
+  if (drag && ["node", "bar", "rot"].includes(drag.t) && hist.length) S = JSON.parse(hist.pop());
+  guias = []; imanes = null; imanBarra = null;
+  const [a, b] = [...dedos.values()], R = cv.getBoundingClientRect(), mx = (a.x + b.x) / 2 - R.left, my = (a.y + b.y) / 2 - R.top;
+  drag = {t: "pinza", d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, k0: view.k, wx0: wx(mx), wy0: wy(my)};
+}
+cv.addEventListener("pointerdown", e => {
+  const R = cv.getBoundingClientRect(), px = e.clientX - R.left, py = e.clientY - R.top;
+  const g = e.target.closest("[data-t]");
+  cv.setPointerCapture(e.pointerId);
+  dedos.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (dedos.size === 2) { pararAnim(); iniciarPinza(); draw(); return; }
+  if (dedos.size > 2) return;
+  if (modo === "analizar" && movilOn) {
+    if (g && g.dataset.t === "veh") { pararAnim(); drag = {t: "veh", px, s0: movil.s}; return; }
+    if (g && g.dataset.t === "bar" && movil && !movil.err) { movil.bar = +g.dataset.id; drag = null; draw(); return; }
+    drag = {t: "pan", px, py, ox: view.ox, oy: view.oy}; return;
+  }
+  if (modo === "analizar" && sierraOn) { drag = {t: "sierra", px, py, moved: false}; return; }
+  if (modo === "analizar") {
+    if (g && g.dataset.t !== "bar" && g.dataset.t !== "cruce") {
+      if (metodo !== "nodos") { toast(sol && sol.res.ok ? T("Elige el método «Nodos» para ver el cuerpo libre de un nodo") : T("Primero determina las reacciones")); drag = null; return; }
+      const id = +g.dataset.id;
+      lupa = g.dataset.t === "node" ? id : (g.dataset.t === "sup" ? S.sup.find(x => x.id === id) : S.loads.find(x => x.id === id)).node;
+      drag = null; draw(); return;
+    }
+    drag = {t: "pan", px, py, ox: view.ox, oy: view.oy, cerrar: true}; return;
+  }
+  if (!g) { sel = null; drag = {t: "pan", px, py, ox: view.ox, oy: view.oy}; draw(); return; }
+  if (g.dataset.t === "cruce") { sel = {t: "cruce", b1: +g.dataset.b1, b2: +g.dataset.b2}; drag = null; draw(); return; }
+  const t = g.dataset.t, id = +g.dataset.id;
+  sel = {t, id};
+  if (t === "node") { guardar(); drag = {t, id, moved: false}; }
+  else if (t === "bar") { guardar(); const base = componente(id);
+    drag = {t, id, px, py, base, orig: Object.fromEntries(base.map(n => [n, [node(n).x, node(n).y]])), moved: false, iman: null}; }
+  else if (t === "load") { guardar(); drag = {t: "rot", id, px, py, moved: false}; }
+  else drag = null;
+  draw();
+});
+cv.addEventListener("pointermove", e => {
+  if (dedos.has(e.pointerId)) dedos.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (!drag) return;
+  const R = cv.getBoundingClientRect(), px = e.clientX - R.left, py = e.clientY - R.top;
+  if (drag.t === "pinza") {
+    if (dedos.size < 2) return;
+    const [a, b] = [...dedos.values()], mx = (a.x + b.x) / 2 - R.left, my = (a.y + b.y) / 2 - R.top;
+    view.k = Math.max(2, Math.min(260, drag.k0 * Math.hypot(a.x - b.x, a.y - b.y) / drag.d0));
+    view.ox = mx - drag.wx0 * view.k; view.oy = my + drag.wy0 * view.k; draw(); return;
+  }
+  if (drag.t === "veh") { const [a, b] = rangoS(); movil.s = Math.min(b, Math.max(a, drag.s0 + (px - drag.px) / view.k)); draw(); return; }
+  if (drag.t === "sierra") {
+    if (!drag.moved && Math.hypot(px - drag.px, py - drag.py) < 6) return;
+    drag.moved = true; sec = cortarCon([wx(drag.px), wy(drag.py)], [wx(px), wy(py)]); draw(); return;
+  }
+  if (drag.t === "pan") { if (Math.hypot(px - drag.px, py - drag.py) > 4) drag.cerrar = false;
+    view.ox = drag.ox + px - drag.px; view.oy = drag.oy + py - drag.py; draw(); return; }
+  if (drag.t === "rot") {
+    if (!drag.moved && Math.hypot(px - drag.px, py - drag.py) < 6) return;
+    drag.moved = true;
+    const L = S.loads.find(l => l.id === drag.id), N = node(L.node);
+    let a = L.pos === "sale" ? Math.atan2(-(py - sy(N.y)), px - sx(N.x)) * 180 / Math.PI
+                             : Math.atan2(-(sy(N.y) - py), sx(N.x) - px) * 180 / Math.PI;
+    L.ang = Math.round(a / 15) * 15; draw(); return;
+  }
+  if (drag.t === "node") {
+    const N = node(drag.id);
+    let tx = wx(px), ty = wy(py);
+    guias = []; imanes = null;
+    const vecinos = new Set([drag.id, ...barsAt(drag.id).map(b => other(b, drag.id))]);
+    const M = nodoCercano(px, py, 16, vecinos);
+    imanBarra = null;
+    const Bm = M ? null : barraCercana(px, py, 10, drag.id);
+    if (M) { tx = M.x; ty = M.y; imanes = M.id; }
+    else if (Bm) { tx = Bm.x; ty = Bm.y; imanBarra = Bm.id; }
+    else {
+      tx = snapV(tx); ty = snapV(ty);
+      if (opt().guia) for (const m of S.nodes) {
+        if (vecinos.has(m.id)) continue;
+        if (Math.abs(sx(m.x) - px) < 9) { tx = m.x; guias.push({v: m.x}); }
+        if (Math.abs(sy(m.y) - py) < 9) { ty = m.y; guias.push({h: m.y}); }
+      }
+    }
+    if (Math.abs(tx - N.x) > EPS || Math.abs(ty - N.y) > EPS) {
+      if (intentarMover(drag.id, tx - N.x, ty - N.y)) { drag.moved = true; delete N.cruce; }
+      if (imanes && (Math.abs(N.x - node(imanes).x) > EPS || Math.abs(N.y - node(imanes).y) > EPS)) imanes = null;
+    }
+    draw(); return;
+  }
+  if (drag.t === "bar") {
+    const rx = wx(px) - wx(drag.px), ry = wy(py) - wy(drag.py);
+    const dentro = new Set(drag.base);
+    let best = null, bd = 16;
+    for (const a of drag.base) {
+      const [ox, oy] = drag.orig[a], X = sx(ox + rx), Y = sy(oy + ry);
+      for (const m of S.nodes) {
+        if (dentro.has(m.id)) continue;
+        const d = Math.hypot(sx(m.x) - X, sy(m.y) - Y);
+        if (d < bd) { bd = d; best = {de: a, a: m.id, dx: m.x - ox, dy: m.y - oy}; }
+      }
+    }
+    const [dx, dy] = best ? [best.dx, best.dy] : [snapV(rx), snapV(ry)];
+    drag.iman = best; imanes = best ? best.a : null;
+    for (const id of drag.base) { const N = node(id), [ox, oy] = drag.orig[id]; N.x = snapR(ox + dx); N.y = snapR(oy + dy); }
+    if (Math.abs(dx) > EPS || Math.abs(dy) > EPS) drag.moved = true;
+    draw();
+  }
+});
+const soltarDedo = e => { dedos.delete(e.pointerId); };
+cv.addEventListener("pointercancel", e => {
+  soltarDedo(e);
+  if (drag && ["node", "bar", "rot"].includes(drag.t) && drag.moved && hist.length) S = JSON.parse(hist.pop());
+  drag = null; guias = []; imanes = null; imanBarra = null; draw();
+});
+cv.addEventListener("pointerup", e => {
+  soltarDedo(e);
+  if (drag && drag.t === "pinza") { if (dedos.size < 2) drag = null; return; }
+  if (drag && drag.t === "rot" && !drag.moved) hist.pop();
+  if (drag && drag.t === "sierra") {
+    const R = cv.getBoundingClientRect();
+    if (!drag.moved) clicSierra(e.clientX - R.left, e.clientY - R.top);
+    else if (sec && !sec.err) toast(T("Haz clic en la parte que quieres analizar"));
+    drag = null; draw(); return;
+  }
+  if (drag && drag.t === "pan" && drag.cerrar && modo === "analizar") lupa = null;
+  if (drag && drag.t === "node") {
+    if (imanes) { const nm = node(imanes).name; fusionar(drag.id, imanes); sel = {t: "node", id: imanes}; toast(T`Extremo unido al nodo ${nm}`); }
+    else if (imanBarra) { sel = {t: "node", id: drag.id}; toast(T("El extremo quedó sobre la barra. Si ahí hay un nodo, pulsa «Unir a la barra»")); }
+    if (!drag.moved && !imanes) hist.pop();
+  }
+  if (drag && drag.t === "bar" && drag.iman && node(drag.iman.de) && node(drag.iman.a)) {
+    const nm = node(drag.iman.a).name; fusionar(drag.iman.de, drag.iman.a); toast(T`Unido al nodo ${nm} sin deformar la barra`);
+  } else if (drag && drag.t === "bar" && !drag.moved) hist.pop();
+  for (const b of S.bars) if (b.k === "i") { const k = clasificar(b); if (k !== "i") { b.k = k; toast(T`La barra ${node(b.a).name}${node(b.b).name} quedó ${k === "h" ? "horizontal" : "vertical"}`); } }
+  if (drag && (drag.t === "node" || drag.t === "bar")) {
+    const antes = S.nodes.length; autoFusion(S.nodes.map(n => n.id));
+    if (S.nodes.length < antes) toast(T("Se unieron nodos que quedaron en la misma posición"));
+  }
+  drag = null; guias = []; imanes = null; imanBarra = null; draw();
+});
+function componente(barId) {
+  const b = S.bars.find(x => x.id === barId), vis = new Set([b.a]), cola = [b.a];
+  while (cola.length) { const n = cola.pop(); for (const c of barsAt(n)) { const o = other(c, n); if (!vis.has(o)) { vis.add(o); cola.push(o); } } }
+  return [...vis];
+}
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  const R = cv.getBoundingClientRect(), px = e.clientX - R.left, py = e.clientY - R.top;
+  zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, px, py);
+}, {passive: false});
+function zoom(f, px = W() / 2, py = H() / 2) {
+  const x = wx(px), y = wy(py);
+  view.k = Math.max(2, Math.min(260, view.k * f));
+  view.ox = px - x * view.k; view.oy = py + y * view.k; draw();
+}
+
+// ======================================================================
+// 17.- EDITING PANEL
+// ======================================================================
+function campo(lbl, val, u, attrs = "") { val = String(val).replace(/\u202F/g, ""); return `<label><span>${lbl}</span><input ${attrs} value="${val}" inputmode="decimal"><span class="u">${u}</span></label>`; }
+function editor() {
+  const E = $("editor");
+  $("tEditor").textContent = modo === "analizar" ? (movilOn ? T("Carga móvil") : T("Análisis")) : T("Selección");
+  const rE = $("rEditor"), est = modo !== "analizar" || movilOn ? ["", ""] : pedido ? [T("Calculando…"), ""] : !sol ? [T("Paso 1: reacciones"), ""] : sol.res.ok ? [T("Isostática y estable"), "ok"] : [T`La armadura es ${T(sol.res.estado)}`, "bad"];
+  rE.textContent = est[0]; rE.className = "resu " + est[1];
+  const cab = "";
+  if (modo === "analizar" && movilOn) {
+    const filas = movil && !movil.err ? S.sup.flatMap(reaccionesDe).map(R => { const x = valorSol(R); if (!x) return "";
+      return `<div>${R.sub ? fsub(R.b, R.sub) : R.b} = ${x.valor < 0 ? "−" : ""}${fmt(Math.abs(x.valor))} ${UF(Math.abs(x.valor))}</div>`; }).join("") : "";
+    E.innerHTML = T`<h2 style="margin-top:0">Carga móvil</h2><p class="muted" style="margin:0 0 6px">El vehículo recorre el tablero. Las fuerzas en las barras y las reacciones del lienzo corresponden a su posición actual. Las cargas del diseño no se consideran mientras la carga móvil está activa.</p>
+      ${filas ? T`<h2 style="margin:10px 0 2px">Reacciones en esta posición</h2><div class="res">${filas}</div>` : ""}
+      <div class="ley" style="margin-top:10px"><span><i style="border-color:var(--ten)"></i>Tensión (T)</span><span><i style="border-color:var(--com)"></i>Compresión (C)</span></div>`;
+    return; }
+  if (modo === "analizar") {
+    E.innerHTML = (opt().reac && S.sup.length ? ecuacionesGlobales()
+      : T`<h2 style="margin-top:0">Modo analizar</h2><p class="muted">La geometría está fija. <b>Paso 1:</b> determina las reacciones. <b>Paso 2:</b> elige el método: de los nodos (todas las fuerzas) o de secciones (barras en particular). Vuelve a «Construir» para editar.</p>`) + bloqueResultado();
+    if ($("bCopiarRes")) $("bCopiarRes").onclick = copiarResultados;
+    for (const tr of E.querySelectorAll("[data-hl]")) { tr.style.cursor = "pointer"; tr.title = T("Resaltar la barra en el lienzo");
+      tr.onclick = () => { hlBarra = hlBarra === +tr.dataset.hl ? null : +tr.dataset.hl; draw(); }; }
+    return; }
+  if (!sel) { E.innerHTML = cab + T`<p class="muted">Haz clic en una barra, un nodo, un apoyo o una carga para editarlo.</p>`; return; }
+  if (sel.t === "cruce") {
+    const p = S.bars.find(x => x.id === sel.b1), q = S.bars.find(x => x.id === sel.b2);
+    if (!p || !q) { sel = null; return editor(); }
+    const nm = b => node(b.a).name + node(b.b).name;
+    E.innerHTML = cab + T`<p style="margin:0 0 6px"><b>Cruce de ${nm(p)} y ${nm(q)}</b></p>
+      <p class="muted" style="margin:0">Las barras se cruzan sin unirse: pasan una sobre otra y cada una trabaja por separado, como los contravientos. Si en la armadura hay un perno en ese punto, pulsa «Unir en el cruce»: se crea un nodo y cada barra se divide en dos.</p>`;
+    return;
+  }
+  if (sel.t === "bar") {
+    const b = S.bars.find(x => x.id === sel.id); if (!b) { sel = null; return editor(); }
+    const A = node(b.a), B = node(b.b), L = Math.hypot(B.x - A.x, B.y - A.y);
+    const nom = {h: T("Barra horizontal"), v: T("Barra vertical"), i: T("Barra inclinada")}[b.k];
+    let h = cab + `<p style="margin:0 0 6px"><b>${nom} ${A.name}${B.name}</b></p>`;
+    if (b.k === "i") {
+      const dx = B.x - A.x, dy = B.y - A.y;
+      h += campo(T("Avance Δx"), fmt(dx), UL(), `id="eDx"`) + campo(T("Subida Δy"), fmt(dy), UL(), `id="eDy"`);
+      h += T`<label><span>Longitud</span><span class="ro">${fmt(L)}</span><span class="u">${UL()}</span></label>`;
+      h += T`<label><span>Ángulo</span><span class="ro">${fmt(Math.atan2(dy, dx) * 180 / Math.PI)}</span><span class="u">°</span></label>`;
+      h += T`<p class="muted" style="margin:4px 0">Se mueve el nodo ${B.name}. Escribe el avance horizontal y la subida vertical (p. ej. 6 y 8).</p>`;
+    } else {
+      h += campo(T("Longitud"), fmt(L), UL(), `id="eL"`);
+      h += T`<p class="muted" style="margin:4px 0">Se mueve el nodo ${b.k === "h" ? (B.x >= A.x ? B.name : A.name) : (B.y >= A.y ? B.name : A.name)}.</p>`;
+    }
+    const pv = pivoteDe(b);
+    if (pv) {
+      const Ep = node(pv.E), Fp = node(pv.F), nm = q => node(q.a).name + node(q.b).name;
+      const ang = anguloInterior(Ep, Fp, node(other(pv.R, pv.E)));
+      h += T`<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
+        <p style="margin:0 0 4px"><b>Girar alrededor de ${Ep.name}</b></p>
+        <label><span>Ángulo con</span><select id="eRef">${pv.otras.map(q => `<option value="${q.id}" ${q.id === pv.R.id ? "selected" : ""}>${nm(q)}</option>`).join("")}</select><span class="u"></span></label>
+        ${campo(T("Ángulo interior"), fmt(ang), "°", `id="eAngI"`)}
+        <div class="row">${[-15, -1, 1, 15].map(k => `<button class="btn" data-dg="${k}" style="min-width:52px">${k > 0 ? "+" : "−"}${Math.abs(k)}°</button>`).join("")}</div>
+        <p class="muted" style="margin:4px 0">El nodo ${Ep.name} queda fijo y ${Fp.name} gira; la longitud se conserva. Ángulo interior entre las dos barras, de 0° a 180°.</p></div>`;
+    }
+    E.innerHTML = h;
+    if (pv) {
+      $("eRef").onchange = () => { refPivote[b.id] = +$("eRef").value; draw(); };
+      $("eAngI").onchange = () => { const v = parseFloat($("eAngI").value.replace(",", "."));
+        if (!(v >= 0 && v <= 180)) return toast(T("El ángulo interior debe estar entre 0° y 180°"));
+        girarA(b, v); };
+      for (const bt of E.querySelectorAll("[data-dg]")) bt.onclick = () => {
+        const p2 = pivoteDe(b); if (!p2) return;
+        const v = anguloInterior(node(p2.E), node(p2.F), node(other(p2.R, p2.E)));
+        girarA(b, Math.round(v * 1000) / 1000 + +bt.dataset.dg); };
+    }
+    const aplicar = (dxN, dyN, movil) => {
+      const N = node(movil), F = node(other(b, movil));
+      guardar();
+      if (!intentarMover(movil, F.x + dxN - N.x, F.y + dyN - N.y) || Math.abs(N.x - (F.x + dxN)) > 1e-6 || Math.abs(N.y - (F.y + dyN)) > 1e-6) {
+        S = JSON.parse(hist.pop()); toast(T("No se puede: ese nodo está fijado por otras barras. Muévelo arrastrando."));
+      }
+      draw();
+    };
+    if (b.k === "i") {
+      const f = () => { const dx = parseFloat($("eDx").value.replace(",", ".")), dy = parseFloat($("eDy").value.replace(",", "."));
+        if (!isFinite(dx) || !isFinite(dy) || (!dx && !dy)) return toast(T("Valores no válidos"));
+        if (Math.abs(dy) < EPS || Math.abs(dx) < EPS) toast(T("Con avance o subida nula la barra ya no es inclinada"));
+        aplicar(dx, dy, b.b); };
+      $("eDx").onchange = f; $("eDy").onchange = f;
+    } else {
+      $("eL").onchange = () => { const v = parseFloat($("eL").value.replace(",", "."));
+        if (!(v > 0)) return toast(T("La longitud debe ser positiva"));
+        const movil = b.k === "h" ? (B.x >= A.x ? B.id : A.id) : (B.y >= A.y ? B.id : A.id);
+        const sgn = b.k === "h" ? 1 : 1;
+        aplicar(b.k === "h" ? sgn * v : 0, b.k === "v" ? sgn * v : 0, movil); };
+    }
+  } else if (sel.t === "node") {
+    const N = node(sel.id); if (!N) { sel = null; return editor(); }
+    const k = barsAt(N.id).length;
+    let h = cab + T`<p style="margin:0 0 6px"><b>Nodo ${N.name}</b> · ${k} barra${k === 1 ? "" : "s"}</p>`;
+    if (k <= 1 && !S.sup.some(s => s.node === N.id)) {
+      const enBarra = S.bars.find(b => b.a !== N.id && b.b !== N.id && sobreBarra(N, b));
+      h += T`<p class="status bad" style="margin:0 0 6px">Extremo suelto. ${enBarra ? T`Está sobre la barra ${node(enBarra.a).name}${node(enBarra.b).name}. Si ahí hay un nodo, pulsa «Unir a la barra» (abajo) y la barra se dividirá en dos.` : T("Llévalo hasta otro extremo para unirlo, o colócale un apoyo.")}</p>`;
+    }
+    h += T`<label><span>Nombre</span><input id="eNom" value="${N.name}" maxlength="3"><span class="u"></span></label>`;
+    h += campo("x", fmt(N.x), UL(), `id="eX"`) + campo("y", fmt(N.y), UL(), `id="eY"`);
+    E.innerHTML = h;
+    $("eNom").onchange = () => { const v = $("eNom").value.trim().toUpperCase();
+      if (!v || v === N.name) return;
+      if (!/^[A-Z]{1,3}$/.test(v)) return toast(T("Usa solo letras (por ejemplo A o AB)"));
+      guardar();
+      const otro = S.nodes.find(m => m.id !== N.id && m.name === v);
+      if (otro) { otro.name = N.name; toast(T`Se intercambiaron ${v} y ${N.name}`); }
+      N.name = v; draw(); };
+    const mv = () => { const x = parseFloat($("eX").value.replace(",", ".")), y = parseFloat($("eY").value.replace(",", "."));
+      if (!isFinite(x) || !isFinite(y)) return toast(T("Coordenadas no válidas"));
+      guardar();
+      const r = intentarMover(N.id, x - N.x, y - N.y); delete N.cruce;
+      if (!r || Math.abs(N.x - x) > 1e-6 || Math.abs(N.y - y) > 1e-6) { S = JSON.parse(hist.pop()); toast(T("Ese movimiento rompería una barra horizontal o vertical")); }
+      draw(); };
+    $("eX").onchange = mv; $("eY").onchange = mv;
+  } else if (sel.t === "sup") {
+    const s = S.sup.find(x => x.id === sel.id); if (!s) { sel = null; return editor(); }
+    let h = cab + T`<p style="margin:0 0 6px"><b>Apoyo en ${node(s.node).name}</b></p>`;
+    h += T`<label><span>Tipo</span><select id="eTipo"><option value="pin" ${s.type === "pin" ? "selected" : ""}>Articulado (2 reacciones)</option><option value="roller" ${s.type === "roller" ? "selected" : ""}>Rodillo (1 reacción)</option></select><span class="u"></span></label>`;
+    h += T`<label><span>Orientación</span><span class="ro"><b>${orientacion(s.ang)}</b></span><span class="u"></span></label>`;
+    h += T`<p class="muted" style="margin:2px 0 6px">Usa «Girar 90°» (abajo) para pasar a pared izquierda, techo o pared derecha.</p>`;
+    h += campo(T("Ángulo exacto (avanzado)"), fmt(s.ang || 0), "°", `id="eAng"`);
+    h += T`<p class="muted" style="margin:4px 0">Para rodillos sobre superficies inclinadas. El rodillo reacciona perpendicular a la superficie.</p>`;
+    E.innerHTML = h;
+    $("eTipo").onchange = () => { guardar(); s.type = $("eTipo").value; draw(); };
+    $("eAng").onchange = () => { const v = parseFloat($("eAng").value.replace(",", ".")); if (!isFinite(v)) return; guardar(); s.ang = normAng(v); draw(); };
+  } else if (sel.t === "load") {
+    const L = S.loads.find(x => x.id === sel.id); if (!L) { sel = null; return editor(); }
+    const a = L.ang * Math.PI / 180;
+    let h = cab + T`<p style="margin:0 0 6px"><b>Carga en ${node(L.node).name}</b></p>`;
+    h += campo(T("Magnitud"), fmt(L.mag), UF(), `id="eMag"`) + campo(T("Ángulo"), fmt(L.ang), "°", `id="eAng"`);
+    h += T`<p class="muted" style="margin:2px 0 4px">o por componentes:</p>`;
+    h += campo("Fx", fmt(L.mag * Math.cos(a)), UF(), `id="eFx"`) + campo("Fy", fmt(L.mag * Math.sin(a)), UF(), `id="eFy"`);
+    h += T`<label><span>Dibujo</span><select id="ePos"><option value="llega" ${L.pos !== "sale" ? "selected" : ""}>Llega al nodo (encima)</option><option value="sale" ${L.pos === "sale" ? "selected" : ""}>Sale del nodo (colgando)</option></select><span class="u"></span></label>`;
+    const incl = barsAt(L.node).filter(b => b.k === "i"), bp = perpBarra(L);
+    if (incl.length) h += `<div class="row">${incl.map(b => `<button class="btn" data-perp="${b.id}" ${bp && bp.id === b.id ? 'aria-pressed="true" style="border-color:var(--acc)"' : ""}>⟂ a ${node(L.node).name}${node(other(b, L.node)).name}</button>`).join("")}</div>`;
+    h += T`<p class="muted" style="margin:4px 0">Ángulo desde +x; −90° = hacia abajo. También puedes girar la flecha arrastrando su extremo El dibujo no cambia la fuerza.</p>`;
+    E.innerHTML = h;
+    for (const bt of E.querySelectorAll("[data-perp]")) bt.onclick = () => {
+      const b = S.bars.find(x => x.id === +bt.dataset.perp), O = node(other(b, L.node)), N = node(L.node), d = [O.x - N.x, O.y - N.y];
+      let nrm = [-d[1], d[0]]; const a0 = L.ang * Math.PI / 180;
+      if (nrm[0] * Math.cos(a0) + nrm[1] * Math.sin(a0) < 0) nrm = nrm.map(v => -v);
+      guardar(); L.ang = Math.round(Math.atan2(nrm[1], nrm[0]) * 180 / Math.PI * 1e6) / 1e6; draw(); };
+    const num = id => parseFloat($(id).value.replace(",", "."));
+    $("eMag").onchange = $("eAng").onchange = () => { const m = num("eMag"), an = num("eAng"); if (!(m > 0) || !isFinite(an)) return toast(T("Valores no válidos")); guardar(); L.mag = m; L.ang = an; draw(); };
+    $("ePos").onchange = () => { guardar(); L.pos = $("ePos").value; draw(); };
+    $("eFx").onchange = $("eFy").onchange = () => { const fx = num("eFx"), fy = num("eFy"); if (!isFinite(fx) || !isFinite(fy) || (!fx && !fy)) return toast(T("Valores no válidos"));
+      guardar(); L.mag = Math.hypot(fx, fy); L.ang = Math.round(Math.atan2(fy, fx) * 180 / Math.PI * 1000) / 1000; draw(); };
+  }
+}
+
+function cruceDe(p, q) {
+  if (p.a === q.a || p.a === q.b || p.b === q.a || p.b === q.b) return null;
+  const A = node(p.a), B = node(p.b), C = node(q.a), D = node(q.b);
+  const rx = B.x - A.x, ry = B.y - A.y, sx2 = D.x - C.x, sy2 = D.y - C.y, den = rx * sy2 - ry * sx2;
+  if (Math.abs(den) < 1e-12) return null;
+  const t = ((C.x - A.x) * sy2 - (C.y - A.y) * sx2) / den, u = ((C.x - A.x) * ry - (C.y - A.y) * rx) / den;
+  if (t <= 1e-6 || t >= 1 - 1e-6 || u <= 1e-6 || u >= 1 - 1e-6) return null;
+  return {b1: p.id, b2: q.id, x: snapR(A.x + t * rx), y: snapR(A.y + t * ry)};
+}
+function cruces() {
+  const out = [];
+  for (let i = 0; i < S.bars.length; i++) for (let j = i + 1; j < S.bars.length; j++) {
+    const c = cruceDe(S.bars[i], S.bars[j]); if (c) out.push(c);
+  }
+  return out;
+}
+function invertir() {
+  if (!sel || sel.t !== "bar" || modo === "analizar") return;
+  const b = S.bars.find(x => x.id === sel.id); if (!b || b.k !== "i") return;
+  const unido = id => barsAt(id).length > 1 || S.sup.some(s => s.node === id);
+  const A = node(b.a), B = node(b.b);
+  guardar();
+  let ok;
+  if (!unido(b.a) && !unido(b.b)) {
+    const xm = (A.x + B.x) / 2; A.x = snapR(2 * xm - A.x); B.x = snapR(2 * xm - B.x); ok = true;
+  } else {
+    const [F, M] = unido(b.a) && !unido(b.b) ? [A, B] : !unido(b.a) && unido(b.b) ? [B, A] : (A.y <= B.y ? [A, B] : [B, A]);
+    const xn = snapR(2 * F.x - M.x);
+    ok = intentarMover(M.id, xn - M.x, 0) && Math.abs(M.x - xn) < 1e-6;
+  }
+  if (!ok) { S = JSON.parse(hist.pop()); toast(T("No se puede invertir: sus dos extremos están unidos. Desconecta uno primero.")); }
+  else { autoFusion(S.nodes.map(n => n.id)); toast(T("Inclinación invertida")); }
+  draw();
+}
+function unirCruce() {
+  let c = null;
+  if (sel && sel.t === "cruce") c = cruces().find(k => k.b1 === sel.b1 && k.b2 === sel.b2);
+  else if (sel && sel.t === "bar") { const cs = cruces().filter(k => k.b1 === sel.id || k.b2 === sel.id); if (cs.length === 1) c = cs[0];
+    else if (cs.length > 1) return toast(T("Esta barra tiene varios cruces: pulsa la marca del cruce que quieres unir")); }
+  if (!c) return;
+  if (S.nodes.length + 1 > MAX_N) return toast(T`No se puede: se superarían ${MAX_N} nodos`);
+  if (S.bars.length + 2 > MAX_M) return toast(T`No se puede: se superarían ${MAX_M} barras`);
+  guardar();
+  const N = addNode(c.x, c.y); N.cruce = true;
+  for (const id of [c.b1, c.b2]) {
+    const b = S.bars.find(x => x.id === id), fin = b.b;
+    b.b = N.id;
+    S.bars.push({id: S.seq++, a: N.id, b: fin, k: b.k});
+  }
+  sel = {t: "node", id: N.id};
+  toast(T`Nodo ${N.name} creado en el cruce: ahora hay ${S.nodes.length} nodos y ${S.bars.length} barras`);
+  draw();
+}
+
+function ladoCarga(id, ang) {
+  const N = node(id), a = ang * Math.PI / 180, u = [Math.cos(a), Math.sin(a)];
+  const en = dir => barsAt(id).some(b => { const O = node(other(b, id)), L = Math.hypot(O.x - N.x, O.y - N.y);
+    return ((O.x - N.x) * dir[0] + (O.y - N.y) * dir[1]) / L > Math.cos(20 * Math.PI / 180); });
+  return en([-u[0], -u[1]]) && !en(u) ? "sale" : "llega";
+}
+// ======================================================================
+// 18.- ACTIONS ON PIECES AND PANELS
+// ======================================================================
+function barraCercana(px, py, rad, excluirNodo) {
+  let best = null, bd = rad;
+  for (const b of S.bars) {
+    if (b.a === excluirNodo || b.b === excluirNodo) continue;
+    const A = node(b.a), B = node(b.b), ax = sx(A.x), ay = sy(A.y), bx = sx(B.x), by = sy(B.y);
+    const L2 = (bx - ax) ** 2 + (by - ay) ** 2, t = ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L2;
+    if (t <= .04 || t >= .96) continue;
+    const d = Math.hypot(ax + t * (bx - ax) - px, ay + t * (by - ay) - py);
+    if (d < bd) { bd = d; best = {id: b.id, x: snapR(A.x + t * (B.x - A.x)), y: snapR(A.y + t * (B.y - A.y))}; }
+  }
+  return best;
+}
+function nodosSobreBarra() {
+  const out = [];
+  for (const N of S.nodes) for (const b of S.bars) if (b.a !== N.id && b.b !== N.id && sobreBarra(N, b)) out.push({n: N.id, b: b.id});
+  return out;
+}
+function ajustarABarras() {
+  if (!sel || sel.t !== "bar" || modo === "analizar") return;
+  const b = S.bars.find(x => x.id === sel.id); if (!b) return;
+  const A = node(b.a), B = node(b.b), dx = B.x - A.x, dy = B.y - A.y;
+  const unido = id => barsAt(id).length > 1 || S.sup.some(s => s.node === id);
+  const cand = [];
+  for (const q of S.bars) {
+    if (q.id === b.id || q.a === b.a || q.a === b.b || q.b === b.a || q.b === b.b) continue;
+    const C = node(q.a), D = node(q.b), ex = D.x - C.x, ey = D.y - C.y, den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-12) continue;
+    const t = ((C.x - A.x) * ey - (C.y - A.y) * ex) / den, u = ((C.x - A.x) * dy - (C.y - A.y) * dx) / den;
+    if (u < -1e-9 || u > 1 + 1e-9) continue;
+    const nodoEn = u < 1e-6 ? q.a : u > 1 - 1e-6 ? q.b : null;
+    cand.push({t, q: q.id, nodo: nodoEn, x: snapR(A.x + t * dx), y: snapR(A.y + t * dy)});
+  }
+  const libreA = !unido(b.a), libreB = !unido(b.b);
+  if (!libreA && !libreB) return toast(T("Los dos extremos de la barra ya están unidos: no hay nada que ajustar"));
+  const masCerca = (t0, lado) => cand.filter(c => lado < 0 ? c.t < .5 : c.t > .5).sort((p, q) => Math.abs(p.t - t0) - Math.abs(q.t - t0))[0];
+  const cA = libreA ? masCerca(0, -1) : null, cB = libreB ? masCerca(1, 1) : null;
+  if ((libreA && !cA) || (libreB && !cB)) return toast(T("La barra debe cruzar (o apuntar a) una barra en cada extremo libre"));
+  const nuevos = (cA && !cA.nodo ? 1 : 0) + (cB && !cB.nodo ? 1 : 0);
+  if (S.bars.length + nuevos > MAX_M) return toast(T`No se puede: se superarían ${MAX_M} barras`);
+  guardar();
+  const fijar = (fin, c) => {
+    const N = node(fin); N.x = c.x; N.y = c.y;
+    if (c.nodo) { fusionar(fin, c.nodo); return c.nodo; }
+    const q = S.bars.find(x => x.id === c.q), qb = q.b;
+    q.b = fin; S.bars.push({id: S.seq++, a: fin, b: qb, k: q.k});
+    return fin;
+  };
+  const nA = cA ? fijar(b.a, cA) : b.a, nB = cB ? fijar(b.b, cB) : b.b;
+  if (nA === nB || !S.bars.includes(b)) { S = JSON.parse(hist.pop()); return toast(T("No se pudo ajustar la barra")); }
+  sel = {t: "bar", id: b.id};
+  toast(T`Barra ajustada entre ${node(nA).name} y ${node(nB).name}`);
+  draw();
+}
+const refPivote = {};
+function pivoteDe(b) {
+  const unido = id => barsAt(id).length > 1 || S.sup.some(s => s.node === id);
+  for (const [E, F] of [[b.a, b.b], [b.b, b.a]]) {
+    const otras = barsAt(E).filter(q => q.id !== b.id);
+    if (!otras.length || unido(F)) continue;
+    const R = otras.find(q => q.id === refPivote[b.id]) || otras[0];
+    return {E, F, R, otras};
+  }
+  return null;
+}
+function anguloInterior(E, F, O) {
+  const a1 = Math.atan2(F.y - E.y, F.x - E.x), a2 = Math.atan2(O.y - E.y, O.x - E.x);
+  let d = Math.abs(a1 - a2) * 180 / Math.PI; if (d > 180) d = 360 - d; return d;
+}
+function girarA(b, grados) {
+  const p = pivoteDe(b); if (!p) return;
+  const E = node(p.E), F = node(p.F), O = node(other(p.R, p.E));
+  const L = Math.hypot(F.x - E.x, F.y - E.y), aR = Math.atan2(O.y - E.y, O.x - E.x);
+  const lado = Math.sign((O.x - E.x) * (F.y - E.y) - (O.y - E.y) * (F.x - E.x)) || 1;
+  const a = aR + lado * Math.max(0, Math.min(180, grados)) * Math.PI / 180;
+  guardar();
+  b.k = "i"; F.x = snapR(E.x + L * Math.cos(a)); F.y = snapR(E.y + L * Math.sin(a)); b.k = clasificar(b);
+  autoFusion([p.F]);
+  draw();
+}
+function duplicar() {
+  if (!sel || sel.t !== "bar" || modo === "analizar") return;
+  const b = S.bars.find(x => x.id === sel.id); if (!b) return;
+  if (S.nodes.length + 2 > MAX_N) return toast(T`No se puede: se superarían ${MAX_N} nodos`);
+  if (S.bars.length + 1 > MAX_M) return toast(T`No se puede: se superarían ${MAX_M} barras`);
+  const A = node(b.a), B = node(b.b), p = opt().paso;
+  const ocupado = (x, y) => S.nodes.some(n => Math.abs(n.x - x) < 1e-6 && Math.abs(n.y - y) < 1e-6);
+  let k = Math.max(1, Math.round(40 / view.k / p)), ox, oy;
+  for (let i = 0; i < 8; i++, k++) {
+    ox = snapR(k * p); oy = snapR(-k * p);
+    if (!ocupado(A.x + ox, A.y + oy) && !ocupado(B.x + ox, B.y + oy)) break;
+  }
+  guardar();
+  const A2 = addNode(snapR(A.x + ox), snapR(A.y + oy)), B2 = addNode(snapR(B.x + ox), snapR(B.y + oy));
+  const nb = {id: S.seq++, a: A2.id, b: B2.id, k: b.k}; S.bars.push(nb);
+  sel = {t: "bar", id: nb.id};
+  toast(T`Copia de ${A.name}${B.name} creada: arrástrala por el cuerpo para ensamblarla`);
+  draw();
+}
+function unirABarra() {
+  if (!sel || sel.t !== "node") return;
+  const t = nodosSobreBarra().find(k => k.n === sel.id); if (!t) return;
+  if (S.bars.length + 1 > MAX_M) return toast(T`No se puede: se superarían ${MAX_M} barras`);
+  guardar();
+  const b = S.bars.find(x => x.id === t.b), fin = b.b, nb = node(b.a).name + node(b.b).name;
+  b.b = t.n; S.bars.push({id: S.seq++, a: t.n, b: fin, k: b.k});
+  toast(T`La barra ${nb} se dividió en el nodo ${node(t.n).name}`);
+  draw();
+}
+function superpuestas() {
+  const out = new Set();
+  for (let i = 0; i < S.bars.length; i++) for (let j = i + 1; j < S.bars.length; j++) {
+    const p = S.bars[i], q = S.bars[j], A = node(p.a), B = node(p.b), C = node(q.a), D = node(q.b);
+    const ux = B.x - A.x, uy = B.y - A.y, L2 = ux * ux + uy * uy;
+    const cr = P => (P.x - A.x) * uy - (P.y - A.y) * ux;
+    if (Math.abs(cr(C)) > 1e-6 * Math.sqrt(L2) || Math.abs(cr(D)) > 1e-6 * Math.sqrt(L2)) continue;
+    const t = P => ((P.x - A.x) * ux + (P.y - A.y) * uy) / L2;
+    const lo = Math.max(0, Math.min(t(C), t(D))), hi = Math.min(1, Math.max(t(C), t(D)));
+    if (hi - lo > 1e-6) { out.add(p.id); out.add(q.id); }
+  }
+  return out;
+}
+
+function dibujarPivote(g, gt, b) {
+  const p = pivoteDe(b); if (!p) return;
+  const E = node(p.E), F = node(p.F), O = node(other(p.R, p.E));
+  const X = sx(E.x), Y = sy(E.y), ext = Math.max(W(), H());
+  for (const P of [F, O]) {
+    const ux = sx(P.x) - X, uy = sy(P.y) - Y, L = Math.hypot(ux, uy);
+    el("line", {x1: X - ux / L * ext, y1: Y - uy / L * ext, x2: X + ux / L * ext, y2: Y + uy / L * ext,
+      stroke: "var(--acc)", "stroke-width": 1, "stroke-dasharray": "6 5", opacity: .55}, g);
+  }
+  const a1 = Math.atan2(sy(F.y) - Y, sx(F.x) - X), a2 = Math.atan2(sy(O.y) - Y, sx(O.x) - X);
+  let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  const R = 38, x1 = X + R * Math.cos(a1), y1 = Y + R * Math.sin(a1), x2 = X + R * Math.cos(a2), y2 = Y + R * Math.sin(a2);
+  el("path", {d: `M${x1} ${y1} A${R} ${R} 0 0 ${d > 0 ? 1 : 0} ${x2} ${y2}`, fill: "none", stroke: "var(--acc)", "stroke-width": 2}, g);
+  const am = a1 + d / 2, t = el("text", {x: X + (R + 22) * Math.cos(am), y: Y + (R + 22) * Math.sin(am), "text-anchor": "middle", "dominant-baseline": "middle",
+    "font-size": 13, "font-weight": 700, fill: "var(--acc)", "paint-order": "stroke", stroke: "var(--paper)", "stroke-width": 4}, gt);
+  t.textContent = `${fmt(Math.abs(d) * 180 / Math.PI)}°`;
+}
+
+function desconectar() {
+  if (!sel) return;
+  guardar();
+  if (sel.t === "bar") {
+    const b = S.bars.find(x => x.id === sel.id), p = opt().paso;
+    const off = b.k === "h" ? [0, -2 * p] : b.k === "v" ? [2 * p, 0] : [p * 2, -p * 2];
+    for (const e of ["a", "b"]) {
+      const N = node(b[e]);
+      if (barsAt(N.id).length > 1) { const nn = addNode(N.x, N.y); b[e] = nn.id; }
+      const M = node(b[e]); M.x = snapR(M.x + off[0]); M.y = snapR(M.y + off[1]);
+    }
+    limpiarHuerfanos();
+  } else if (sel.t === "node") {
+    const N = node(sel.id);
+    barsAt(N.id).slice(1).forEach(b => {
+      const O = node(other(b, N.id)), L = Math.hypot(O.x - N.x, O.y - N.y), f = Math.min(.5, L * .3) / L;
+      const nn = addNode(snapR(N.x + (O.x - N.x) * f), snapR(N.y + (O.y - N.y) * f));
+      if (b.a === N.id) b.a = nn.id; else b.b = nn.id;
+    });
+  }
+  if (S.nodes.length > MAX_N) { S = JSON.parse(hist.pop()); toast(T`No se puede: se superarían ${MAX_N} nodos`); }
+  else toast(sel.t === "bar" ? T("Barra separada de la estructura") : T("Nodo desconectado"));
+  draw();
+}
+function eliminar() {
+  if (!sel || modo === "analizar") return;
+  guardar();
+  if (sel.t === "bar") { S.bars = S.bars.filter(x => x.id !== sel.id); limpiarHuerfanos(); }
+  else if (sel.t === "node") { S.bars = S.bars.filter(b => b.a !== sel.id && b.b !== sel.id); S.nodes = S.nodes.filter(m => m.id !== sel.id); limpiarHuerfanos(); }
+  else if (sel.t === "sup") S.sup = S.sup.filter(x => x.id !== sel.id);
+  else if (sel.t === "load") S.loads = S.loads.filter(x => x.id !== sel.id);
+  sel = null; draw();
+}
+function barraAcciones() {
+  const A = $("acciones");
+  if (sel && sel.t === "cruce" && !cruces().some(k => k.b1 === sel.b1 && k.b2 === sel.b2)) sel = null;
+  A.hidden = !sel || modo === "analizar";
+  if (!sel) return;
+  const puede = sel.t === "bar" ? (() => { const b = S.bars.find(x => x.id === sel.id); return b && (barsAt(b.a).length > 1 || barsAt(b.b).length > 1); })()
+              : sel.t === "node" ? barsAt(sel.id).length > 1 : false;
+  $("aCortar").hidden = !(sel.t === "bar" || sel.t === "node");
+  $("aRotar").hidden = sel.t !== "sup";
+  $("aDup").hidden = sel.t !== "bar";
+  $("aInv").hidden = !(sel.t === "bar" && (S.bars.find(x => x.id === sel.id) || {}).k === "i");
+  const bs2 = sel.t === "bar" ? S.bars.find(x => x.id === sel.id) : null;
+  $("aAjus").hidden = !(bs2 && [bs2.a, bs2.b].some(id => barsAt(id).length <= 1 && !S.sup.some(s => s.node === id)));
+  const nc = sel.t === "bar" ? cruces().filter(k => k.b1 === sel.id || k.b2 === sel.id).length : 0;
+  const enT = sel.t === "node" && nodosSobreBarra().some(k => k.n === sel.id);
+  $("aUnir").hidden = !(sel.t === "cruce" || nc > 0 || enT);
+  $("aUnir").querySelector("span:last-child").textContent = enT ? T("Unir a la barra") : T("Unir en el cruce");
+  $("aBorrar").hidden = sel.t === "cruce";
+  $("aCortar").disabled = !puede;
+  $("aCortarT").textContent = T("Desconectar");
+}
+const normAng = a => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; };
+function orientacion(a) {
+  a = normAng(a || 0);
+  return a === 0 ? T("piso") : a === -90 ? T("pared izquierda") : a === 180 ? T("techo") : a === 90 ? T("pared derecha") : T`superficie inclinada ${fmt(a)}°`;
+}
+function rotar() {
+  if (!sel || sel.t !== "sup" || modo === "analizar") return;
+  const s = S.sup.find(x => x.id === sel.id); if (!s) return;
+  guardar(); s.ang = normAng((s.ang || 0) - 90); draw(); toast(T`Apoyo en ${orientacion(s.ang)}`);
+}
+$("aRotar").onclick = rotar;
+$("aUnir").onclick = () => (sel && sel.t === "node" ? unirABarra() : unirCruce());
+$("aInv").onclick = invertir;
+$("aDup").onclick = duplicar;
+$("aAjus").onclick = ajustarABarras;
+$("aCortar").onclick = desconectar;
+{
+  const A = $("acciones"), asa = $("accAsa"); let arr = null;
+  asa.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const B = A.getBoundingClientRect(), P = $("stage").getBoundingClientRect();
+    arr = {dx: e.clientX - B.left, dy: e.clientY - B.top, P};
+    asa.setPointerCapture(e.pointerId);
+  });
+  asa.addEventListener("pointermove", e => {
+    if (!arr) return;
+    const {P} = arr, w = A.offsetWidth, h = A.offsetHeight;
+    const x = Math.max(4, Math.min(P.width - w - 4, e.clientX - P.left - arr.dx));
+    const y = Math.max(4, Math.min(P.height - h - 4, e.clientY - P.top - arr.dy));
+    Object.assign(A.style, {left: x + "px", top: y + "px", bottom: "auto", transform: "none"});
+  });
+  const fin = () => { arr = null; };
+  asa.addEventListener("pointerup", fin); asa.addEventListener("pointercancel", fin);
+  asa.addEventListener("dblclick", () => Object.assign(A.style, {left: "", top: "", bottom: "", transform: ""}));
+}
+{
+  const box = $("lupa"); let arr = null, raf = 0;
+  box.addEventListener("pointerdown", e => {
+    if (!e.target.closest(".asa")) return;
+    e.preventDefault();
+    const B = box.getBoundingClientRect(), P = $("stage").getBoundingClientRect();
+    arr = {dx: e.clientX - B.left, dy: e.clientY - B.top, P};
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener("pointermove", e => {
+    if (!arr) return;
+    const {P} = arr, bw = box.offsetWidth, bh = box.offsetHeight;
+    const x = Math.max(4, Math.min(P.width - bw - 4, e.clientX - P.left - arr.dx));
+    const y = Math.max(4, Math.min(Math.max(4, P.height - bh - 4), e.clientY - P.top - arr.dy));
+    Object.assign(box.style, {left: x + "px", top: y + "px", right: "auto"});
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); });
+  });
+  const fin = () => { arr = null; };
+  box.addEventListener("pointerup", fin); box.addEventListener("pointercancel", fin);
+}
+const SECC = ["sMostrar", "sConteo", "tplBox", "sEditor", "sGuiaC"];
+const SECC_DEF = {construir: {sMostrar: false, sConteo: true, tplBox: true, sEditor: true, sGuiaC: true},
+                  analizar: {sMostrar: false, sConteo: false, tplBox: true, sEditor: true, sGuiaC: false}};
+let seccEst = {}; try { seccEst = JSON.parse(localStorage.getItem("kitSecc")) || {}; } catch (e) {}
+let aplicandoSecc = false;
+function aplicarSecc() {
+  aplicandoSecc = true;
+  const d = Object.assign({}, SECC_DEF[modo], seccEst[modo] || {});
+  for (const id of SECC) $(id).open = !!d[id];
+  $("sGuiaC").hidden = modo === "analizar";
+  setTimeout(() => { aplicandoSecc = false; }, 0);
+}
+for (const id of SECC) $(id).addEventListener("toggle", () => {
+  if (aplicandoSecc) return;
+  (seccEst[modo] = seccEst[modo] || {})[id] = $(id).open;
+  try { localStorage.setItem("kitSecc", JSON.stringify(seccEst)); } catch (e) {}
+});
+aplicarSecc();
+function ponerModo(m) {
+  pararAnim(); modo = m; sel = null; lupa = null; sierraOn = false; sec = null; metodo = null; movilOn = false; movil = null;
+  $("stage").classList.toggle("anal", m === "analizar");
+  $("app").classList.toggle("sinPal", m === "analizar");
+  aplicarSecc();
+  Object.assign($("lupa").style, {left: "", top: "", right: ""});
+  $("mConst").setAttribute("aria-pressed", m === "construir"); $("mAnal").setAttribute("aria-pressed", m === "analizar");
+  for (const it of document.querySelectorAll(".item")) it.classList.toggle("off", m === "analizar");
+  encuadrar(m === "analizar" ? 350 : 0);
+  draw();
+  if (m === "analizar") toast(T("Paso 1: determina las reacciones"));
+}
+function plegarPanel(sin) {
+  $("app").classList.toggle("sinLado", sin);
+  $("bPanel").textContent = sin ? T("‹ Panel") : "›"; $("bPanel").title = sin ? T("Mostrar el panel") : T("Ocultar el panel para ver la armadura más grande");
+  $("bPanel").setAttribute("aria-label", sin ? T("Mostrar panel") : T("Ocultar panel"));
+  try { localStorage.setItem("kitPanel", sin ? "0" : "1"); } catch (e) {}
+  encuadrar(modo === "analizar" ? 350 : 0); draw();
+}
+$("bPanel").onclick = () => plegarPanel(!$("app").classList.contains("sinLado"));
+try { if (localStorage.getItem("kitPanel") === "0") { $("app").classList.add("sinLado"); $("bPanel").textContent = T("‹ Panel"); $("bPanel").title = T("Mostrar el panel"); } } catch (e) {}
+$("mConst").onclick = () => ponerModo("construir");
+$("mAnal").onclick = () => ponerModo("analizar");
+$("aBorrar").onclick = eliminar;
+$("bResolver").onclick = resolver;
+$("vSup").onclick = () => { verSupuesto = true; draw(); };
+$("vRes").onclick = () => { verSupuesto = false; draw(); };
+function elegirMetodo(m) {
+  if (!(sol && sol.res.ok)) return toast(T("Primero determina las reacciones"));
+  metodo = metodo === m ? null : m; sierraOn = metodo === "secciones"; sec = null; lupa = null;
+  Object.assign($("lupa").style, {left: "", top: "", right: ""});
+  draw();
+  if (metodo === "secciones") toast(T("Arrastra sobre la armadura para trazar el corte"));
+  if (metodo === "nodos") toast(T("Todas las fuerzas calculadas. Pulsa un nodo para ver su cuerpo libre"));
+}
+$("bNodos").onclick = () => elegirMetodo("nodos");
+$("bMovil").onclick = () => movilOn ? salirMovil() : entrarMovil();
+$("bSierra").onclick = () => elegirMetodo("secciones");
+
+// ======================================================================
+// 19.- TEMPLATES
+// ======================================================================
+const TPL = {"techo-pratt": {"t": "Techo · Pratt", "n": [["A", 0.0, 0.0], ["B", 2.0, 0.0], ["D", 4.0, 0.0], ["F", 6.0, 0.0], ["H", 8.0, 0.0], ["J", 10.0, 0.0], ["L", 12.0, 0.0], ["C", 2.0, 1.5], ["E", 4.0, 3.0], ["G", 6.0, 4.5], ["I", 8.0, 3.0], ["K", 10.0, 1.5]], "b": ["AB", "BD", "DF", "FH", "HJ", "JL", "AC", "CE", "EG", "GI", "IK", "KL", "BC", "DE", "FG", "HI", "JK", "CD", "EF", "FI", "HK"], "s": [["A", "pin", 0], ["L", "roller", 0]], "r": {"sup": ["A", "C", "E", "G", "I", "K", "L"], "tablero": ["B", "D", "F", "H", "J"]}}, "techo-howe": {"t": "Techo · Howe", "n": [["A", 0.0, 0.0], ["B", 2.0, 0.0], ["D", 4.0, 0.0], ["F", 6.0, 0.0], ["H", 8.0, 0.0], ["J", 10.0, 0.0], ["L", 12.0, 0.0], ["C", 2.0, 1.5], ["E", 4.0, 3.0], ["G", 6.0, 4.5], ["I", 8.0, 3.0], ["K", 10.0, 1.5]], "b": ["AB", "BD", "DF", "FH", "HJ", "JL", "AC", "CE", "EG", "GI", "IK", "KL", "BC", "DE", "FG", "HI", "JK", "BE", "DG", "GH", "IJ"], "s": [["A", "pin", 0], ["L", "roller", 0]], "r": {"sup": ["A", "C", "E", "G", "I", "K", "L"], "tablero": ["B", "D", "F", "H", "J"]}}, "techo-fink": {"t": "Techo · Fink", "n": [["A", 0.0, 0.0], ["C", 6.25, 0.0], ["E", 9.75, 0.0], ["G", 16.0, 0.0], ["B", 4.0, 3.0], ["D", 8.0, 6.0], ["F", 12.0, 3.0]], "b": ["AC", "CE", "EG", "AB", "BD", "DF", "FG", "BC", "CD", "DE", "EF"], "s": [["A", "pin", 0], ["G", "roller", 0]], "r": {"sup": ["A", "B", "D", "F", "G"], "tablero": ["C", "E"]}}, "puente-pratt": {"t": "Puente · Pratt", "n": [["A", 0.0, 0.0], ["B", 2.0, 0.0], ["D", 4.0, 0.0], ["F", 6.0, 0.0], ["H", 8.0, 0.0], ["J", 10.0, 0.0], ["L", 12.0, 0.0], ["C", 2.0, 1.5], ["E", 4.0, 1.5], ["G", 6.0, 1.5], ["I", 8.0, 1.5], ["K", 10.0, 1.5]], "b": ["AB", "BD", "DF", "FH", "HJ", "JL", "AC", "CE", "EG", "GI", "IK", "KL", "BC", "DE", "FG", "HI", "JK", "CD", "EF", "FI", "HK"], "s": [["A", "pin", 0], ["L", "roller", 0]], "r": {"sup": ["A", "C", "E", "G", "I", "K", "L"], "tablero": ["B", "D", "F", "H", "J"]}}, "puente-howe": {"t": "Puente · Howe", "n": [["A", 0.0, 0.0], ["B", 2.0, 0.0], ["D", 4.0, 0.0], ["F", 6.0, 0.0], ["H", 8.0, 0.0], ["J", 10.0, 0.0], ["L", 12.0, 0.0], ["C", 2.0, 1.5], ["E", 4.0, 1.5], ["G", 6.0, 1.5], ["I", 8.0, 1.5], ["K", 10.0, 1.5]], "b": ["AB", "BD", "DF", "FH", "HJ", "JL", "AC", "CE", "EG", "GI", "IK", "KL", "BC", "DE", "FG", "HI", "JK", "BE", "DG", "GH", "IJ"], "s": [["A", "pin", 0], ["L", "roller", 0]], "r": {"sup": ["A", "C", "E", "G", "I", "K", "L"], "tablero": ["B", "D", "F", "H", "J"]}}, "puente-warren": {"t": "Puente · Warren", "n": [["A", 0.0, 0.0], ["C", 3.0, 0.0], ["E", 6.0, 0.0], ["G", 9.0, 0.0], ["I", 12.0, 0.0], ["B", 1.5, 2.0], ["D", 4.5, 2.0], ["F", 7.5, 2.0], ["H", 10.5, 2.0]], "b": ["AC", "CE", "EG", "GI", "BD", "DF", "FH", "AB", "BC", "CD", "DE", "EF", "FG", "GH", "HI"], "s": [["A", "pin", 0], ["I", "roller", 0]], "r": {"sup": ["B", "D", "F", "H"], "tablero": ["C", "E", "G"]}}, "puente-k": {"t": "Puente · K", "n": [["A", 0.0, 0.0], ["B", 2.0, 0.0], ["E", 4.0, 0.0], ["H", 6.0, 0.0], ["J", 8.0, 0.0], ["M", 10.0, 0.0], ["P", 12.0, 0.0], ["D", 2.0, 3.0], ["G", 4.0, 3.0], ["I", 6.0, 3.0], ["L", 8.0, 3.0], ["O", 10.0, 3.0], ["C", 2.0, 1.5], ["F", 4.0, 1.5], ["K", 8.0, 1.5], ["N", 10.0, 1.5]], "b": ["AB", "BE", "EH", "HJ", "JM", "MP", "AD", "DG", "GI", "IL", "LO", "OP", "BC", "CD", "EF", "FG", "HI", "JK", "KL", "MN", "NO", "CG", "CE", "FI", "FH", "KI", "KH", "NL", "NJ"], "s": [["A", "pin", 0], ["P", "roller", 0]], "r": {"sup": ["A", "D", "G", "I", "L", "O", "P"], "tablero": ["B", "E", "H", "J", "M"]}}, "voladizo": {"t": "Voladizo", "n": [["B", 0.0, 1.5], ["D", 2.0, 1.5], ["F", 4.0, 1.5], ["G", 6.0, 1.5], ["A", 0.0, 0.0], ["C", 2.0, 0.0], ["E", 4.0, 0.0]], "b": ["BD", "DF", "FG", "AC", "CE", "AB", "CD", "EF", "AD", "CF", "EG"], "s": [["B", "pin", -90], ["A", "roller", -90]], "r": {"punta": ["G"]}}};
+$("ejemplo").onchange = () => {
+  const k = $("ejemplo").value, e = TPL[k]; $("ejemplo").value = ""; if (!e) return;
+  guardar(); S = {nodes: [], bars: [], sup: [], loads: [], seq: 1};
+  $("oUni").value = "si";
+  const id = {};
+  for (const [n, x, y] of e.n) { const N = {id: S.seq++, x, y, name: n}; S.nodes.push(N); id[n] = N.id; }
+  for (const m of e.b) { const b = {id: S.seq++, a: id[m[0]], b: id[m[1]]}; b.k = clasificar(b); S.bars.push(b); }
+  for (const [n, t, a] of e.s) S.sup.push({id: S.seq++, node: id[n], type: t, ang: a || 0});
+  S.tpl = {k, nom: e.t, roles: Object.fromEntries(Object.entries(e.r).map(([r, ns]) => [r, ns.map(n => id[n])]))};
+  sel = null; lupa = null; sec = null; encuadrar(modo === "analizar" ? 350 : 0); draw(); toast(T`Plantilla cargada: ${T(e.t)}`);
+};
+function panelPlantilla() {
+  const B = $("tplBox"), tp = S.tpl;
+  B.hidden = !tp || modo === "analizar";
+  if (B.hidden) return;
+  $("tplNom").textContent = T(tp.nom); $("tplU").textContent = UF();
+  $("tplTxt").textContent = tp.k.startsWith("techo") ? T("Techo: P en cada nodo de la cuerda superior y P/2 en los dos extremos (apoyos). Reemplaza las cargas actuales.")
+    : tp.k.startsWith("puente") ? T("Puente: P en cada nodo interior del tablero (cuerda inferior). Reemplaza las cargas actuales.")
+    : T("Voladizo: P en la punta. Reemplaza las cargas actuales.");
+}
+$("tplBtn").onclick = () => {
+  const tp = S.tpl; if (!tp) return;
+  const P = parseFloat($("tplP").value.replace(",", "."));
+  if (!(P > 0)) return toast(T("Escribe una carga P mayor que 0"));
+  guardar(); S.loads = [];
+  const poner = (id, mag) => { if (node(id)) S.loads.push({id: S.seq++, node: id, mag, ang: -90, pos: ladoCarga(id, -90)}); };
+  if (tp.k.startsWith("techo")) { const c = tp.roles.sup; c.forEach((id, i) => poner(id, i === 0 || i === c.length - 1 ? P / 2 : P)); }
+  else if (tp.k.startsWith("puente")) tp.roles.tablero.forEach(id => poner(id, P));
+  else tp.roles.punta.forEach(id => poner(id, P));
+  sel = null; draw(); toast(T`Cargas típicas aplicadas (P = ${fmt(P)} ${UF()})`);
+};
+
+// ======================================================================
+// 20.- SAVE, OPEN AND KEYBOARD
+// ======================================================================
+$("bCopiar").onclick = async () => {
+  const txt = JSON.stringify({armadura: S, unidades: $("oUni").value}, null, 1);
+  try { await navigator.clipboard.writeText(txt); toast(T("Diseño copiado al portapapeles")); }
+  catch { $("dlgT").textContent = T("Copia este texto para guardar el diseño"); $("dlgTx").value = txt; $("dlgOk").hidden = true; $("dlg").showModal(); }
+};
+$("bAbrir").onclick = () => { $("dlgT").textContent = T("Pega aquí un diseño copiado"); $("dlgTx").value = ""; $("dlgOk").hidden = false; $("dlg").showModal(); };
+$("dlgCancel").onclick = () => $("dlg").close();
+$("dlgOk").onclick = () => {
+  try {
+    const d = JSON.parse($("dlgTx").value), A = d.armadura;
+    if (!Array.isArray(A.nodes) || !Array.isArray(A.bars)) throw 0;
+    guardar(); S = {nodes: A.nodes, bars: A.bars, sup: A.sup || [], loads: A.loads || [], seq: A.seq || 1000};
+    for (const n of S.nodes) n.name = String(n.name).slice(0, 3);
+    if (d.unidades) $("oUni").value = ["si", "us", "kip"].includes(d.unidades) ? d.unidades : "si";
+    $("dlg").close(); sel = null; sec = null; encuadrar(); draw(); toast(T("Diseño abierto"));
+  } catch { toast(T("El texto no es un diseño válido")); }
+};
+$("bReiniciar").onclick = () => { guardar(); S = {nodes: [], bars: [], sup: [], loads: [], seq: 1}; sel = null; sec = null; encuadrar(); draw(); toast(T("Lienzo vacío (puedes deshacer)")); };
+$("bDeshacer").onclick = deshacer;
+$("zMas").onclick = () => zoom(1.2);
+$("bEncuadrar").onclick = () => { encuadrar(modo === "analizar" ? 350 : 0); draw(); }; $("zMenos").onclick = () => zoom(1 / 1.2);
+for (const id of ["oReac", "oFza", "oFle", "oCot", "oEtq", "oLon", "oAng", "oGrid", "oGuia", "oPaso", "oUni"]) $(id).onchange = draw;
+addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea,select")) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacer(); }
+  if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); eliminar(); }
+  if (e.key === "Escape") { sel = null; draw(); }
+  if (e.key.toLowerCase() === "r" && sel && sel.t === "sup") rotar();
+  if (e.key.toLowerCase() === "i" && sel && sel.t === "bar") invertir();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d" && sel && sel.t === "bar") { e.preventDefault(); duplicar(); }
+});
+let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2200); }
+
+// ======================================================================
+// 21.- FIRST-TIME TOUR
+// ======================================================================
+{
+  const caja = (...els) => { const R = els.filter(e => e && e.offsetParent !== null).map(e => e.getBoundingClientRect());
+    if (!R.length) return null; const l = Math.min(...R.map(r => r.left)), t = Math.min(...R.map(r => r.top));
+    return {left: l, top: t, width: Math.max(...R.map(r => r.right)) - l, height: Math.max(...R.map(r => r.bottom)) - t}; };
+  const enConstruir = () => { if (modo !== "construir") ponerModo("construir"); };
+  let antes = null, cargado = false;
+  const enAnalizar = () => {
+    if (!S.bars.length) { $("ejemplo").value = "puente-pratt"; $("ejemplo").onchange(); $("tplBtn").onclick(); cargado = true; }
+    if (modo !== "analizar") ponerModo("analizar");
+  };
+  const PASOS = [
+    {t: "Construye con la paleta", x: "Arrastra barras, apoyos y cargas al lienzo. También puedes partir de una armadura del menú «Plantillas…».", prep: enConstruir, el: () => caja($("pal"))},
+    {t: "Arma en el lienzo", x: "Acerca un extremo a otro hasta ver el círculo punteado para unirlos. Arrastra los nodos para ajustar la forma y haz clic en una pieza para editarla.", prep: enConstruir, el: () => caja($("stage"))},
+    {t: "Revisa el conteo", x: "El panel derecho indica si m + r = 2n y qué falta para que la armadura esté lista. Puedes ocultarlo con «›» para ver la armadura más grande.", prep: enConstruir,
+      el: () => $("app").classList.contains("sinLado") ? caja($("bPanel")) : caja(document.querySelector(".side"))},
+    {t: "Analizar · paso 1: reacciones", x: "En «Analizar», lo primero es determinar las reacciones con el cuerpo libre de la armadura completa.", prep: enAnalizar, el: () => caja($("bResolver"))},
+    {t: "Analizar · paso 2: el método", x: "Después elige el método: «Nodos» calcula todas las fuerzas; «Secciones» corta la armadura para hallar barras en particular. «Supuesto | Resuelto» compara lo planteado con lo obtenido.", prep: enAnalizar, el: () => caja($("mLbl"), $("bNodos"), $("bSierra"))},
+    {t: "Carga móvil", x: "Un vehículo recorre el tablero y las fuerzas cambian en vivo. Haz clic en una barra para ver su línea de influencia.", prep: enAnalizar, el: () => caja($("bMovil"))}];
+  let i = 0;
+  function mostrar() {
+    const P = PASOS[i]; P.prep();
+    $("guiaTit").textContent = T(P.t); $("guiaTxt").textContent = T(P.x) + (cargado && i === 3 ? T(" (Cargamos un puente de ejemplo; al terminar la guía vuelve tu diseño.)") : "");
+    $("guiaPts").textContent = `${i + 1} / ${PASOS.length}`;
+    $("guiaAnt").disabled = i === 0; $("guiaSig").textContent = i === PASOS.length - 1 ? T("Terminar") : T("Siguiente");
+    requestAnimationFrame(() => {
+      const r = P.el(), H = $("guiaHueco"), G = $("guiaGlobo"), m = 6;
+      if (!r) { H.style.cssText = "width:0;height:0"; } else Object.assign(H.style, {left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px"});
+      const gw = G.offsetWidth, gh = G.offsetHeight, vw = innerWidth, vh = innerHeight;
+      let x, y;
+      if (!r) { x = (vw - gw) / 2; y = (vh - gh) / 2; }
+      else if (r.top + r.height + gh + 24 < vh) { x = r.left; y = r.top + r.height + 16; }
+      else if (r.top - gh - 24 > 0) { x = r.left; y = r.top - gh - 16; }
+      else if (r.left - gw - 24 > 0) { x = r.left - gw - 16; y = r.top + 20; }
+      else { x = r.left + r.width + 16; y = r.top + 20; }
+      if (r && r.width > vw * .5 && r.height > vh * .5) { x = r.left + (r.width - gw) / 2; y = r.top + (r.height - gh) / 2; }
+      Object.assign(G.style, {left: Math.max(8, Math.min(vw - gw - 8, x)) + "px", top: Math.max(8, Math.min(vh - gh - 8, y)) + "px"});
+      $("guiaSig").focus();
+    });
+  }
+  function abrir() { antes = {S: snapshot(), modo, view: Object.assign({}, view), h: hist.length}; cargado = false; i = 0; $("guiaOv").hidden = false; mostrar(); }
+  function cerrar() {
+    $("guiaOv").hidden = true;
+    try { localStorage.setItem("kitGuia", "vista"); } catch (e) {}
+    if (antes) {
+      const cambio = cargado || modo !== antes.modo;
+      if (cargado) { S = JSON.parse(antes.S); hist.length = Math.min(hist.length, antes.h); }
+      if (modo !== antes.modo) ponerModo(antes.modo);
+      if (cambio) { Object.assign(view, antes.view); sel = null; draw(); }
+    }
+  }
+  $("bGuia").onclick = abrir;
+  $("guiaSig").onclick = () => { if (i < PASOS.length - 1) { i++; mostrar(); } else cerrar(); };
+  $("guiaAnt").onclick = () => { if (i > 0) { i--; mostrar(); } };
+  $("guiaSalta").onclick = cerrar;
+  $("guiaOv").addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); if (e.key === "ArrowRight") $("guiaSig").click(); if (e.key === "ArrowLeft") $("guiaAnt").click(); });
+  addEventListener("resize", () => { if (!$("guiaOv").hidden) mostrar(); });
+  let vista = false; try { vista = localStorage.getItem("kitGuia") === "vista"; } catch (e) { vista = true; }
+  if (!vista) setTimeout(abrir, 700);
+}
+
+// ======================================================================
+// 22.- LANGUAGE
+// ======================================================================
+{
+  const INV = {}; for (const k in ING) INV[ING[k]] = k;
+  const orig = new WeakMap(), ATR = ["title", "aria-label", "label", "placeholder"];
+  const poner = (obj, clave, leer, escribir) => {
+    const v = leer(), r = orig.get(obj) || {};
+    if (r[clave] === undefined || r["_" + clave] !== v) r[clave] = INV[v.trim()] !== undefined ? v.replace(v.trim(), INV[v.trim()]) : v;
+    const o = r[clave], t = o.trim(), nv = idioma === "en" && ING[t] !== undefined ? o.replace(t, ING[t]) : o;
+    if (nv !== v) escribir(nv); r["_" + clave] = nv; orig.set(obj, r);
+  };
+  function traducirEstatico() {
+    document.documentElement.lang = idioma;
+    document.title = T("Kit de Construcción de Armaduras");
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentNode.closest("script,svg,#cv") ? 2 : n.nodeValue.trim() ? 1 : 2});
+    for (let n; (n = w.nextNode());) poner(n, "t", () => n.nodeValue, x => n.nodeValue = x);
+    for (const e of document.body.querySelectorAll("[title],[aria-label],[label],[placeholder]"))
+      for (const a of ATR) if (e.hasAttribute(a)) poner(e, a, () => e.getAttribute(a), x => e.setAttribute(a, x));
+    $("lES").setAttribute("aria-pressed", idioma === "es"); $("lEN").setAttribute("aria-pressed", idioma === "en");
+  }
+  function ponerIdioma(l) {
+    idioma = l; try { localStorage.setItem("kitIdioma", l); } catch (e) {}
+    traducirEstatico(); draw(); traducirEstatico();
+  }
+  $("lES").onclick = () => ponerIdioma("es"); $("lEN").onclick = () => ponerIdioma("en");
+  traducirEstatico();
+}
+
+const ro = new ResizeObserver(() => { if (!ro.init) { ro.init = 1; encuadrar(); } draw(); });
+ro.observe(cv);
+}
+</script>
+</body>
+</html>

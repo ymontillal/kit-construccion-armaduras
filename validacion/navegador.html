@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Validation: browser versus native Python</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px}#r{font-size:20px;font-weight:700}</style></head>
+<body>
+<h1>Validation: browser versus native Python</h1>
+<p>Solves the 9 reference problems in the browser (Pyodide) and compares every unknown, as an exact expression, with <code>resultados_nativos.json</code>, produced with Python on the computer.</p>
+<p id="r">Calculating… (the first run takes a few seconds)</p>
+<pre id="d"></pre>
+<script src="../py/pyodide.js"></script>
+<script>
+// ======================================================================
+// 1.- LOADING PYODIDE, SYMPY AND THE ENGINE
+// ======================================================================
+async function bytes(n) {
+  const b = atob((await (await fetch("../py/" + n)).text()).trim()), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+const texto = async u => { const r = await fetch(u); if (!r.ok) throw new Error("Could not load " + u); return r.text(); };
+(async () => {
+  const R = document.getElementById("r"), D = document.getElementById("d");
+  try {
+    const std = await bytes("python_stdlib.b64.txt"), f0 = fetch;
+    window.fetch = (u, x) => String(u).endsWith("python_stdlib.zip") ? Promise.resolve(new Response(std)) : f0(u, x);
+    const py = await loadPyodide({indexURL: new URL("../py/", location).href});
+    const sp = py.runPython("import sysconfig; sysconfig.get_paths()['purelib']");
+    for (const z of ["mpmath.b64.txt", "sympy.b64.txt"]) py.unpackArchive((await bytes(z)).buffer, "zip", {extractDir: sp});
+    for (const f of ["../motor/armadura.py", "problemas_referencia.py", "compara.py"])
+      py.FS.writeFile("/home/pyodide/" + f.split("/").pop(), await texto(f));
+    py.runPython("import sys; sys.path.insert(0, '/home/pyodide'); from compara import RES");
+
+// ======================================================================
+// 2.- COMPARISON
+// ======================================================================
+    const nav = JSON.parse(py.globals.get("RES")), nat = JSON.parse(await texto("resultados_nativos.json"));
+    let tot = 0, ok = 0; const malos = [];
+    for (const p in nat) for (const k in nat[p]) { tot++; if (nav[p] && nav[p][k] === nat[p][k]) ok++; else malos.push(`${p} ${k}: ${nat[p][k]} ≠ ${nav[p] && nav[p][k]}`); }
+    R.textContent = `${ok === tot ? "✓" : "✗"} ${ok} of ${tot} values identical`;
+    D.textContent = malos.join("\n");
+  } catch (e) { R.textContent = "Error: " + e; }
+})();
+</script>
+</body>
+</html>

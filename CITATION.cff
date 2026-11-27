@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo con estos datos. / If you use this software, please cite it as below."
+type: software
+title: "Kit de Construcción de Armaduras"
+abstract: >-
+  Recurso web interactivo para aprender estática de armaduras planas: el estudiante construye la armadura,
+  verifica si es isostática y estable, y la analiza con reacciones, método de los nodos, método de secciones
+  y carga móvil con líneas de influencia. El cálculo es exacto (Python y SymPy en el navegador mediante Pyodide).
+  Interfaz en español e inglés.
+authors:
+  - family-names: "Montilla-López"
+    given-names: "Yomber José"
+    email: "ymontillal@uteq.edu.ec"
+    orcid: "https://orcid.org/0000-0002-8592-248X"
+    affiliation: "Universidad Técnica Estatal de Quevedo, Facultad de Ciencias de la Ingeniería, Quevedo, Ecuador"
+  - family-names: "Rodriguez"
+    given-names: "Rafael Omar"
+    orcid: "https://orcid.org/0009-0004-5856-1860"
+    affiliation: "Decanato de Ciencias y Tecnología, Universidad Centroccidental Lisandro Alvarado, Barquisimeto, Venezuela"
+  - family-names: "Linares Rodríguez"
+    given-names: "Brexys Baumaris"
+    orcid: "https://orcid.org/0009-0003-0423-4971"
+    affiliation: "Universidad Técnica de Manabí, Facultad de Posgrado, Portoviejo, Ecuador"
+version: "1.0.0"
+repository-code: "https://github.com/ymontillal/kit-construccion-armaduras"
+url: "https://ymontillal.github.io/kit-construccion-armaduras/"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - estática
+  - armaduras
+  - método de los nodos
+  - método de secciones
+  - líneas de influencia
+  - educación en ingeniería civil
+  - statics
+  - trusses
+  - engineering education
