@@ -1,0 +1,15 @@
+{
+  "upload_type": "software",
+  "title": "Kit de Construcción de Armaduras (Truss Construction Kit)",
+  "description": "Interactive web resource for learning the statics of plane trusses. Students build a truss from members, supports and loads, check whether it is statically determinate and rigid (m + r = 2n), and analyze it: support reactions, method of joints, method of sections, and moving load with influence lines. Results are exact (Python and SymPy running in the browser through Pyodide). Spanish and English interface. Live version: https://ymontillal.github.io/kit-construccion-armaduras/",
+  "creators": [
+    {"name": "Montilla-López, Yomber José", "affiliation": "Universidad Técnica Estatal de Quevedo, Facultad de Ciencias de la Ingeniería, Quevedo, Ecuador", "orcid": "0000-0002-8592-248X"},
+    {"name": "Rodriguez, Rafael Omar", "affiliation": "Decanato de Ciencias y Tecnología, Universidad Centroccidental Lisandro Alvarado, Barquisimeto, Venezuela", "orcid": "0009-0004-5856-1860"},
+    {"name": "Linares Rodríguez, Brexys Baumaris", "affiliation": "Universidad Técnica de Manabí, Facultad de Posgrado, Portoviejo, Ecuador", "orcid": "0009-0003-0423-4971"}
+  ],
+  "license": "MIT",
+  "keywords": ["statics", "trusses", "method of joints", "method of sections", "influence lines", "engineering education", "civil engineering", "Pyodide", "SymPy"],
+  "related_identifiers": [
+    {"identifier": "https://ymontillal.github.io/kit-construccion-armaduras/", "relation": "isSupplementedBy", "resource_type": "other"}
+  ]
+}
