@@ -88,7 +88,10 @@ def main():
     L += ["## Note on the book", "",
           "In Problem 6.53 the statement asks for the forces in CD, DE and DF, but the answer appendix (p. 620) "
           "prints “F_CE 8.00 kN T”. The engine gives F_CE = 8 kN T (the printed value) and "
-          "F_CD = √13 ≈ 3.61 kN T: the appendix reports CE instead of CD.", ""]
+          "F_CD = √13 ≈ 3.61 kN T: the appendix reports CE instead of CD.", "",
+          "Two more misprints were found while testing the kit with other problems of the chapter (not part of this table): "
+          "in Problem 6.20 the appendix gives F_HJ = F_JL = 4.42 kN C, while equilibrium of joint L gives 3√2 ≈ 4.24 kN C; "
+          "in Problem 6.52 the appendix labels the member GI as “OI” (13.02 kips T).", ""]
 
     # 2.5.- PROCEDURE FOR SAMPLE PROBLEM 6.1
     t, _, _ = pr_6_1()

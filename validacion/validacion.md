@@ -49,7 +49,7 @@ Reference: Beer, Johnston, Mazurek and Eisenberg, *Mecánica vectorial para inge
 | Problem 6.54 (Pratt roof truss) | FI | 4.92 kN T | √(97)/2 | 4.9244 | 0.09 % | Yes |
 | Problem 6.54 (Pratt roof truss) | GI | 6 kN T | 6 | 6.0000 | 0.00 % | Yes |
 
-**Result: 44 of 44 values match the book.** Exact solution time per truss: 0.03–0.21 s.
+**Result: 44 of 44 values match the book.** Exact solution time per truss: 0.02–0.17 s.
 
 ## Method of sections versus method of joints
 
@@ -84,6 +84,8 @@ Inspection only anticipates the zero-force members that follow from geometry and
 ## Note on the book
 
 In Problem 6.53 the statement asks for the forces in CD, DE and DF, but the answer appendix (p. 620) prints “F_CE 8.00 kN T”. The engine gives F_CE = 8 kN T (the printed value) and F_CD = √13 ≈ 3.61 kN T: the appendix reports CE instead of CD.
+
+Two more misprints were found while testing the kit with other problems of the chapter (not part of this table): in Problem 6.20 the appendix gives F_HJ = F_JL = 4.42 kN C, while equilibrium of joint L gives 3√2 ≈ 4.24 kN C; in Problem 6.52 the appendix labels the member GI as “OI” (13.02 kips T).
 
 ## Procedure generated for Sample Problem 6.1
 

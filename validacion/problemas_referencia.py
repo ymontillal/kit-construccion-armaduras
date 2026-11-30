@@ -84,7 +84,7 @@ def _warren():
     for i, n in enumerate("BDFHJ"):
         t.nodo(n, 6.25 + 12.5 * i, 15)
     t.elementos_desde("AC CE EG GI IK BD DF FH HJ AB BC CD DE EF FG GH HI IJ JK")
-    t.articulacion("A"); t.rodillo("K")
+    t.rodillo("A"); t.articulacion("K")   # as in the book's figure: roller at A, pin at K
     t.carga("C", 0, -6000); t.carga("E", 0, -6000)
     return t
 

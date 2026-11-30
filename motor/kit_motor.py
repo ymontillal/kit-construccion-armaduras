@@ -4,9 +4,10 @@ import re
 
 import sympy as sp
 
-from armadura import Armadura, exacto, limpio
+from armadura import Armadura, limpio
 
 RAICES = [sp.sqrt(k) for k in (2, 3, 5, 6, 7, 10, 13, 17)]
+APROX = []
 
 # ======================================================================
 # 1.- CONVERSION OF DATA TO EXACT NUMBERS
@@ -18,7 +19,10 @@ def _ang(grados):
         return sp.nsimplify(sp.cos(a)), sp.nsimplify(sp.sin(a))
     import math
     c, s = math.cos(math.radians(g)), math.sin(math.radians(g))
-    return _num(c), _num(s)
+    cn, sn = _num(c), _num(s)
+    if abs(float(cn) - c) > 1e-12 or abs(float(sn) - s) > 1e-12:
+        APROX.append(g)   # this angle has no exact form: results are reported as decimals only
+    return cn, sn
 
 # Simple rational or combination with roots: 0.6 -> 3/5; 0.7071... -> √2/2.
 def _num(v):
@@ -100,16 +104,20 @@ def diagnostico(t):
                 return None
             k = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / den
             return (p[0] + k * u[0], p[1] + k * u[1])
-        X = corte(P[0], dirs[0], P[1], dirs[1]) if P[0] != P[1] else P[0]
-        if X is not None:
-            d3 = dirs[2]
-            if abs((X[0] - P[2][0]) * d3[1] - (X[1] - P[2][1]) * d3[0]) < 1e-9:
-                out.append("Las tres reacciones pasan por un mismo punto: la armadura puede girar alrededor de él.")
+        # Concurrency: intersect any two non-parallel reaction lines and test the third (independent of the order of the supports).
+        for i, j, k in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
+            X = P[i] if P[i] == P[j] and abs(dirs[i][0] * dirs[j][1] - dirs[i][1] * dirs[j][0]) > 1e-9 else corte(P[i], dirs[i], P[j], dirs[j])
+            if X is not None:
+                if abs((X[0] - P[k][0]) * dirs[k][1] - (X[1] - P[k][1]) * dirs[k][0]) < 1e-9:
+                    out.append("Las tres reacciones pasan por un mismo punto: la armadura puede girar alrededor de él.")
+                break
     for n in t.nodos:
         us = [tuple(float(x) for x in t.unitario(m, n)) for m in t.elementos_en(n)]
         us += [tuple(float(x) for x in d) for _, nn, d in R if nn == n]
         if len(us) >= 1 and all(abs(us[0][0] * u[1] - us[0][1] * u[0]) < 1e-9 for u in us):
             out.append(f"En el nodo {n} todas las barras (y reacciones) están en una misma recta: el nodo no puede equilibrar fuerzas perpendiculares a ella.")
+    if len(R) < 3:
+        out.insert(0, f"Con {len(R)} {'reacción' if len(R) == 1 else 'reacciones'} la armadura puede desplazarse o girar como un todo: faltan apoyos.")
     if not out:
         out.append("Alguna parte de la armadura forma un mecanismo (por ejemplo, un cuadrilátero sin diagonal).")
     return out
@@ -119,8 +127,17 @@ def diagnostico(t):
 # ======================================================================
 def resolver_kit(entrada):
     d = json.loads(entrada) if isinstance(entrada, str) else entrada
+    APROX.clear()
     t, nom = construir(d)
     n, m, r = len(t.nodos), len(t.elementos), len(t.reacciones())
+    # Two members joining the same pair of joints are redundant: the truss is statically indeterminate.
+    pares = [frozenset((bb["a"], bb["b"])) for bb in d["bars"]]
+    repetidas = sorted({"".join(sorted(nom[i] for i in p)) for p in pares if pares.count(p) > 1})
+    if repetidas:
+        m = len(d["bars"])
+        return json.dumps({"n": n, "m": m, "r": r, "ok": False, "estado": "hiperestática",
+                           "motivos": [f"Barras repetidas entre los mismos nodos: {', '.join(repetidas)}. Sobra al menos una barra."]},
+                          ensure_ascii=False)
     A, b, incog = t._sistema()
     filas = [[float(v) for v in A.row(i)] for i in range(A.rows)]
     rango = _rango(filas, A.cols)
@@ -138,11 +155,13 @@ def resolver_kit(entrada):
     sol = {str(s): limpio(v) for s, v in zip(incog, x)}
     t._sol = sol
     res["ok"] = True
+    if APROX:
+        res["aprox"] = True
     res["estado"] = "isostática y estable"
     res["reacciones"] = [{"nombre": str(s), "nodo": nn, "texto": texto(sol[str(s)]), "valor": float(sol[str(s)])}
                          for s, nn, _ in t.reacciones()]
     res["barras"] = {}
     for bb in d["bars"]:
         v = t.fuerza(f"{nom[bb['a']]}-{nom[bb['b']]}" if max(len(nom[bb['a']]), len(nom[bb['b']])) > 1 else nom[bb["a"]] + nom[bb["b"]])
-        res["barras"][str(bb["id"])] = {"texto": texto(v), "valor": float(v)}
+        res["barras"][str(bb["id"])] = {"texto": texto(v), "texto_neg": texto(-v), "valor": float(v)}
     return json.dumps(res, ensure_ascii=False)

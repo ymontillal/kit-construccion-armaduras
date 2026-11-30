@@ -21,7 +21,7 @@ authors:
     given-names: "Brexys Baumaris"
     orcid: "https://orcid.org/0009-0003-0423-4971"
     affiliation: "Universidad Técnica de Manabí, Facultad de Posgrado, Portoviejo, Ecuador"
-version: "1.0.1"
+version: "1.0.2"
 repository-code: "https://github.com/ymontillal/kit-construccion-armaduras"
 url: "https://ymontillal.github.io/kit-construccion-armaduras/"
 license: MIT

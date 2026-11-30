@@ -36,7 +36,7 @@ button,select,input{font:inherit;color:inherit}
 .item span{font-size:13px;text-align:center;line-height:1.2}
 .stage{position:relative;background:var(--paper)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;user-select:none;-webkit-user-select:none}
-.hud{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.hud>*{pointer-events:auto}
 .acciones{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:14px;padding:10px 16px;border-radius:16px;
   background:color-mix(in srgb,var(--paper) 88%,var(--steel));border:1px solid var(--line);box-shadow:0 4px 16px rgb(0 0 0/.12)}
 .acciones[hidden]{display:none}
@@ -54,13 +54,13 @@ button,select,input{font:inherit;color:inherit}
 .lupa{position:absolute;right:14px;top:64px;width:318px;max-width:calc(100% - 28px);background:var(--paper);border:1.5px solid var(--acc);border-radius:14px;box-shadow:0 6px 22px rgb(0 0 0/.14);padding:10px 12px 12px}
 .lupa[hidden]{display:none}#tplBox[hidden]{display:none}
 .lupa h3{margin:0;font-size:16px}
-.lupa{max-height:calc(100% - 78px);overflow-y:auto}
+.lupa{max-height:calc(100% - 78px);overflow-y:auto;z-index:15}
 .chip{min-height:32px;padding:2px 10px;margin:2px 3px 2px 0;border:1px solid var(--line);border-radius:16px;background:var(--paper);cursor:pointer;font-size:14px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip sub{line-height:0}
 .lupa .nota sub{line-height:0}
 #bResolver{border-color:var(--ok);color:var(--ok);font-weight:700}#bResolver[hidden]{display:none}#bResolver[aria-busy=true]{opacity:.7;cursor:progress}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}.seg[hidden]{display:none}.seg button{border:0;background:none;min-height:36px;padding:4px 12px;cursor:pointer;font:inherit;color:var(--ink2)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
-.tbf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}.tbf td{padding:3px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.tbf td:nth-child(2){text-align:right}.tbf td:nth-child(3){font-weight:700;width:1.6em;text-align:center}.tbf tr:hover,.tbf tr.on{background:var(--bg)}.tbf sub{line-height:0}
+.tbf{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px;table-layout:fixed}.tbf td:nth-child(1){width:3.2em}.tbf td:nth-child(2){overflow-wrap:anywhere}.tbf td{padding:3px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.tbf td:nth-child(2){text-align:right}.tbf td:nth-child(3){font-weight:700;width:1.6em;text-align:center}.tbf tr:hover,.tbf tr.on{background:var(--bg)}.tbf sub{line-height:0}
 .ley{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:4px 0}.ley i{display:inline-block;width:18px;height:0;border-top:4px solid;vertical-align:middle;margin-right:4px}
 .res{font-size:14px;line-height:1.7;margin-top:6px}.res div{padding-left:1.2em;text-indent:-1.2em}.res sub{line-height:0}.res .int{color:var(--ink2);font-size:13px}
 .mlbl{align-self:center;font-size:13px;color:var(--ink2);margin-left:6px}.mlbl[hidden],.hud .btn[hidden]{display:none}
@@ -112,14 +112,16 @@ button,select,input{font:inherit;color:inherit}
 #guiaGlobo{position:fixed;width:min(350px,92vw);background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 16px;box-shadow:0 8px 28px rgb(0 0 0/.25)}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:min(560px,92vw)}
 dialog textarea{width:100%;height:220px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
-@media(max-width:860px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:auto auto 62vh auto;height:auto}
-.pal{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.pal h2{display:none}.item{flex:none;width:110px}
+@media(max-width:860px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:auto auto var(--hLienzo, 62vh) auto;height:auto}
+.pal{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);align-items:center}.pal h2{display:none}.item{flex:none;width:96px;padding:6px 4px;touch-action:pan-x}.pal>p.muted{flex:none;width:170px;font-size:12px}
+.acciones{bottom:8px;gap:8px;padding:8px 10px;width:max-content;max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}.acc span.c{width:44px;height:44px}.acc{font-size:11px}
 .side{border-left:0;border-top:1px solid var(--line)}header .sub{display:none}
 .app.sinPal,.app.sinLado,.app.sinPal.sinLado{grid-template-columns:1fr}.app.sinPal .pal{max-height:0;min-height:0}
-header{flex-wrap:wrap;row-gap:8px}header .sp{display:none}#bPanel{display:none}.app.sinLado .side>:not(#bPanel){display:block}.app.sinLado .side{padding:8px 14px 18px}.app.sinLado #bPanel{height:36px;width:auto;padding:0 12px;writing-mode:horizontal-tb}}
+header{flex-wrap:wrap;row-gap:8px}header .sp{display:none}#bPanel{display:none}.app.sinLado .side>:not(#bPanel){display:block}.app.sinLado .side{padding:8px 14px 18px}.app.sinLado #bPanel{display:none}}
 @media(max-width:600px){header h1{flex:1 0 calc(100% - 120px);order:-2;font-size:17px;white-space:normal;line-height:1.2}#segIdioma{order:-1}header .btn{padding:6px 9px;font-size:14px}
 .lupa{position:fixed;left:8px!important;right:8px!important;top:auto!important;bottom:8px;width:auto!important;max-height:45vh}
 .stage.anal .toast,.toast{top:8px;bottom:auto}}
+@media(max-width:380px){.acciones{gap:4px;padding:6px 8px}.acc span.c{width:40px;height:40px}.acc{font-size:10.5px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -268,15 +270,16 @@ const UF = v => {
   return u === "kips" && v !== undefined && Math.abs(Math.abs(v) - 1) < 1e-9 ? "kip" : u;
 };
 
-const snapshot = () => JSON.stringify(S);
+const snapshot = () => JSON.stringify(Object.assign({}, S, {_u: $("oUni").value}));   // The units travel with each undo step
+function desde(txt) { const o = JSON.parse(txt); if (o._u) { $("oUni").value = o._u; delete o._u; } return o; }
 function guardar() { hist.push(snapshot()); if (hist.length > 80) hist.shift(); }
-function deshacer() { if (!hist.length) return toast(T("Nada que deshacer")); S = JSON.parse(hist.pop()); sel = null; sec = null; draw(); }
+function deshacer() { if (!hist.length) return toast(T("Nada que deshacer")); S = desde(hist.pop()); sel = null; sec = null; draw(); }
 
 const node = id => S.nodes.find(n => n.id === id);
 const barsAt = id => S.bars.filter(b => b.a === id || b.b === id);
 const other = (b, id) => b.a === id ? b.b : b.a;
 const fmt = v => {
-  const r = Math.round(v * 1000) / 1000, [i, d] = (Object.is(r, -0) ? 0 : r).toLocaleString("es", {maximumFractionDigits: 3, useGrouping: false}).split(",");
+  const r = Math.sign(v) * Math.round(Math.abs(v) * 1000) / 1000, [i, d] = (Object.is(r, -0) ? 0 : r).toLocaleString("es", {maximumFractionDigits: 3, useGrouping: false}).split(",");
   const ig = i.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
   return d ? ig + (idioma === "en" ? "." : ",") + d : ig;
 };
@@ -302,15 +305,19 @@ function clasificar(b) {
 function W() { return cv.clientWidth; } function H() { return cv.clientHeight; }
 const sx = x => view.ox + x * view.k, sy = y => view.oy - y * view.k;
 const wx = px => (px - view.ox) / view.k, wy = py => (view.oy - py) / view.k;
+// In Analyze, room is kept on the right for the floating box (free body, section, moving load).
+const margenLupa = () => modo === "analizar" ? 350 : 0;
 function encuadrar(margenDer = 0) {
   if (!S.nodes.length) { view.k = 70; view.ox = 80; view.oy = H() - 90; return; }
   if (W() < 1000) margenDer = Math.min(margenDer, W() < 640 ? 0 : W() * .25);
   const Wd = W() - margenDer;
   const xs = S.nodes.map(n => n.x), ys = S.nodes.map(n => n.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  view.k = Math.max(12, Math.min(140, Math.min((Wd - 280) / Math.max(x1 - x0, 1), (H() - 240) / Math.max(y1 - y0, 1))));
+  const hud = document.querySelector(".hud"), arriba = (hud ? hud.offsetTop + hud.offsetHeight : 50) + 34, abajo = Math.max(44, Math.min(90, H() * .1));
+  const mx = Math.max(46, Math.min(140, Wd * .12)), alto = Math.max(60, H() - arriba - abajo);
+  view.k = Math.max(12, Math.min(140, Math.min((Wd - 2 * mx) / Math.max(x1 - x0, 1), alto / Math.max(y1 - y0, 1))));
   view.ox = (Wd - (x1 - x0) * view.k) / 2 - x0 * view.k;
-  view.oy = (H() + (y1 - y0) * view.k) / 2 + y0 * view.k + 20;
+  view.oy = arriba + (alto - (y1 - y0) * view.k) / 2 + y1 * view.k;
 }
 
 // ======================================================================
@@ -329,6 +336,8 @@ let imanBarra = null;
 function draw() {
   if (sol && (modo !== "analizar" || sol.firma !== datosMotor())) sol = null;
   renderLupa();
+  for (const a of document.querySelectorAll("#lupa .asa")) a.title = T("Arrastra para mover el recuadro");
+  if ($("lupaX")) $("lupaX").setAttribute("aria-label", T("Cerrar"));
   cv.innerHTML = "";
   const o = opt();
   const g0 = el("g", {}, cv);
@@ -380,8 +389,10 @@ function draw() {
       }
     }
     if (fb && o.fza) {
-      const tx = cero ? "0" : `${fmt(Math.abs(fb.valor))} ${UF(Math.abs(fb.valor))} ${fb.valor > 0 ? "T" : "C"}`;
-      if (Math.hypot(sx(B.x) - sx(A.x), sy(B.y) - sy(A.y)) >= tx.length * 7 + 26) {
+      const Lb = Math.hypot(sx(B.x) - sx(A.x), sy(B.y) - sy(A.y)), tc = fb.valor > 0 ? "T" : "C";
+      let tx = cero ? "0" : `${fmt(Math.abs(fb.valor))} ${UF(Math.abs(fb.valor))} ${tc}`;
+      if (Lb < tx.length * 7 + 26) tx = cero ? "0" : `${fmt(Math.abs(fb.valor))} ${tc}`;   // Short members: the unit is dropped before the label is hidden
+      if (Lb >= tx.length * 7 + 18) {
         let ang = Math.atan2(-(sy(B.y) - sy(A.y)), sx(B.x) - sx(A.x)) * 180 / Math.PI;
         if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
         const mx = (sx(A.x) + sx(B.x)) / 2, my = (sy(A.y) + sy(B.y)) / 2, nx = Math.sin(ang * Math.PI / 180), ny = Math.cos(ang * Math.PI / 180);
@@ -871,8 +882,9 @@ function ecuacionesGlobales() {
     if (Math.abs(P) > 1e-9) ts.push([P, num(P)]);
     return linea(ts);
   };
-  const aviso = r < 3 ? T`<p class="status bad" style="margin:6px 0 0">Hay ${r} reacciones: con menos de 3 la armadura no queda fija.</p>`
-    : r > 3 ? T`<p class="status bad" style="margin:6px 0 0">Hay ${r} reacciones y solo 3 ecuaciones: no se pueden despejar todas (armadura hiperestática externamente).</p>` : "";
+  const aviso = r === 1 ? T`<p class="status bad" style="margin:6px 0 0">Hay 1 reacción: con menos de 3 la armadura no queda fija.</p>`
+    : r < 3 ? T`<p class="status bad" style="margin:6px 0 0">Hay ${r} reacciones: con menos de 3 la armadura no queda fija.</p>`
+    : r > 3 ? T`<p class="muted" style="margin:6px 0 0">Hay ${r} reacciones y este cuerpo libre da solo 3 ecuaciones: las reacciones no se despejan solo con él, sino junto con el equilibrio de los nodos.</p>` : "";
   return T`<h2 style="margin-top:0">Cuerpo libre: armadura completa</h2>
     <p class="muted" style="margin:0 0 6px">Reacciones supuestas en sentido positivo. Momentos respecto a <b>${O.name}</b>${S.sup.find(s => s.node === O.id && s.type === "pin") ? T(" (articulación: sus dos reacciones no aparecen)") : ""}, antihorario positivo. Unidades: ${UF()} y ${UL()}.</p>
     <div class="eqg">
@@ -936,10 +948,13 @@ const paralelas = (u, v) => Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-9 * Math.hy
 function estrategia(c) {
   const b = barra(c.id), otros = sec.cortes.filter(o => o.id !== c.id).map(o => barra(o.id));
   if (!otros.length) return {tipo: "sola"};
+  // Two cut members: moments about any point on the other member's line that is off the target's line.
   if (otros.length === 1) {
-    const o = otros[0], n = node(sec.comp.get(o.a) === sec.lado ? o.a : o.b), d = dirB(b), A = node(b.a);
-    if (Math.abs((n.x - A.x) * d[1] - (n.y - A.y) * d[0]) < 1e-9) return null;
-    return {tipo: "M", O: [n.x, n.y], nodo: n, otros};
+    const o = otros[0], d = dirB(b), A = node(b.a), fuera = n => Math.abs((n.x - A.x) * d[1] - (n.y - A.y) * d[0]) / Math.hypot(...d) > 1e-6;
+    const elegido = sec.puntoM && sec.puntoM.obj === c.id ? sec.puntoM : null;
+    if (elegido) return {tipo: "M", O: elegido.P, nodo: S.nodes.find(n => Math.abs(n.x - elegido.P[0]) < 1e-6 && Math.abs(n.y - elegido.P[1]) < 1e-6), otros};
+    const n = [node(sec.comp.get(o.a) === sec.lado ? o.a : o.b), node(sec.comp.get(o.a) === sec.lado ? o.b : o.a)].find(fuera);
+    return n ? {tipo: "M", O: [n.x, n.y], nodo: n, otros} : null;
   }
   const d1 = dirB(otros[0]);
   if (paralelas(d1, dirB(otros[1]))) {
@@ -948,7 +963,7 @@ function estrategia(c) {
   }
   const A1 = node(otros[0].a), A2 = node(otros[1].a), d2 = dirB(otros[1]);
   const t = ((A2.x - A1.x) * d2[1] - (A2.y - A1.y) * d2[0]) / (d1[0] * d2[1] - d1[1] * d2[0]);
-  const O = [snapR(A1.x + t * d1[0]), snapR(A1.y + t * d1[1])];
+  const O = [A1.x + t * d1[0], A1.y + t * d1[1]];   // Kept unrounded for the equation; rounded only when shown
   const enLinea = (bb, P) => { const A = node(bb.a), d = dirB(bb); return Math.abs((P[0] - A.x) * d[1] - (P[1] - A.y) * d[0]) / Math.hypot(...d) < 1e-6; };
   if (!otros.every(o => enLinea(o, O)) || enLinea(b, O)) return null;
   return {tipo: "M", O, nodo: S.nodes.find(n => Math.abs(n.x - O[0]) < 1e-6 && Math.abs(n.y - O[1]) < 1e-6), otros};
@@ -959,17 +974,25 @@ function dirEntera(dx, dy) {
   const gcd = (p, q) => q ? gcd(q, p % q) : p, g = gcd(Math.abs(a), Math.abs(b)) || 1; a /= g; b /= g;
   return Math.abs(a) > 999 || Math.abs(b) > 999 ? null : [a, b];
 }
+// Exact fraction p/q (q ≤ 1000) when it exists; otherwise a decimal with enough digits to reproduce the result.
+function fraccion(x) {
+  for (let q = 1; q <= 1000; q++) { const p = Math.round(x * q); if (Math.abs(x * q - p) < 1e-9) return q === 1 ? fmt(p) : `${p}/${q}`; }
+  return null;
+}
+// A value with at most 3 decimals is written as is; otherwise as an exact fraction or with 5 decimals.
+const numE = v => { const a = Math.abs(v); return Math.abs(a * 1000 - Math.round(a * 1000)) < 1e-9 ? fmt(a) : (fraccion(a) || fmtC(a)); };
+const fmtC = v => { const r = Math.round(Math.abs(v) * 1e5) / 1e5; return r.toLocaleString(idioma === "en" ? "en" : "es", {maximumFractionDigits: 5, useGrouping: false}); };
 function coefRad(m, a, b) {
   const s2 = a * a + b * b, r = Math.round(Math.sqrt(s2)), v = Math.abs(m) / Math.sqrt(s2);
-  const corto = t => t.length <= 10 ? t : fmt(v);
+  const corto = t => t.length <= 10 ? t : numE(v);
   if (r * r === s2) {
     const mi = Math.abs(m), gcd = (p, q) => q ? gcd(q, p % q) : p;
     if (Math.abs(mi - Math.round(mi)) < 1e-9 && Math.round(mi) % r) { const g = gcd(Math.round(mi), r); return `${Math.round(mi) / g}/${r / g}`; }
-    return corto(fmt(mi / r));
+    return corto(numE(mi / r));
   }
   let q = 1, mm = s2; for (let f = 2; f * f <= mm; f++) while (mm % (f * f) === 0) { mm /= f * f; q *= f; }
   const num = Math.abs(m) / q;
-  if (Math.abs(num * 1000 - Math.round(num * 1000)) > 1e-6) return fmt(v);
+  if (Math.abs(num * 1000 - Math.round(num * 1000)) > 1e-6) return fmtC(v);
   return corto(`${fmt(num)}/√${mm}`);
 }
 function datosParte(lado = sec.lado) {
@@ -979,7 +1002,7 @@ function datosParte(lado = sec.lado) {
     F: sec.cortes.map(c => infoCorte(c, lado))};
 }
 function ecuacionSeccion(c, E) {
-  const P = datosParte(), nomR = R => R.sub ? fsub(R.b, R.sub) : R.b, num = v => fmt(Math.abs(v));
+  const P = datosParte(), nomR = R => R.sub ? fsub(R.b, R.sub) : R.b, num = numE;
   const signo = (v, primero) => v < 0 ? (primero ? "−" : " − ") : (primero ? "" : " + ");
   const linea = ts => ts.length ? ts.map(([v, t], i) => signo(v, i === 0) + t).join("") : "0";
   const tF = (v, txt, nom) => [v, `${txt === "1" ? "" : `(${txt})·`}${fsub("F", nom)}`];
@@ -988,18 +1011,18 @@ function ecuacionSeccion(c, E) {
     const [Ox, Oy] = E.O;
     for (const l of P.loads) {
       const N = node(l.node), a = l.ang * Math.PI / 180, fx = l.mag * Math.cos(a), fy = l.mag * Math.sin(a), dx = N.x - Ox, dy = N.y - Oy;
-      if (Math.abs(fy) > 1e-9 && Math.abs(dx) > 1e-9) ts.push([fy * dx, `(${num(fy)})(${num(dx)})`]);
-      if (Math.abs(fx) > 1e-9 && Math.abs(dy) > 1e-9) ts.push([-fx * dy, `(${num(fx)})(${num(dy)})`]);
+      if (Math.abs(fy) > 1e-9 && Math.abs(dx) > 1e-6) ts.push([fy * dx, `(${num(fy)})(${num(dx)})`]);
+      if (Math.abs(fx) > 1e-9 && Math.abs(dy) > 1e-6) ts.push([-fx * dy, `(${num(fx)})(${num(dy)})`]);
     }
     for (const R of P.Rs) {
       const cc = (R.N.x - Ox) * R.d[1] - (R.N.y - Oy) * R.d[0];
-      if (Math.abs(cc) > 1e-9) ts.push([cc, `${Math.abs(Math.abs(cc) - 1) < 1e-9 ? "" : `(${num(cc)})·`}${nomR(R)}`, {R, c: cc}]);
+      if (Math.abs(cc) > 1e-6) ts.push([cc, `${Math.abs(Math.abs(cc) - 1) < 1e-9 ? "" : `(${num(cc)})·`}${nomR(R)}`, {R, c: cc}]);
     }
     for (const f of P.F) {
       const v = ((f.Ni.x - Ox) * f.d[1] - (f.Ni.y - Oy) * f.d[0]) / Math.hypot(...f.d);
-      if (Math.abs(v) < 1e-9) continue;
+      if (Math.abs(v) < 1e-6) continue;
       const e = dirEntera(...f.d);
-      ts.push([...tF(v, e ? coefRad((f.Ni.x - Ox) * e[1] - (f.Ni.y - Oy) * e[0], ...e) : fmt(Math.abs(v)), f.nom), {F: f.b.id, c: v}]);
+      ts.push([...tF(v, e ? coefRad((f.Ni.x - Ox) * e[1] - (f.Ni.y - Oy) * e[0], ...e) : fmtC(v), f.nom), {F: f.b.id, c: v}]);
     }
     const O = E.nodo ? E.nodo.name : "O";
     return `<div>+↺ΣM<sub>${O}</sub> = 0: &nbsp;${linea(ts)} = 0</div>` + solucionSeccion(ts, linea);
@@ -1011,9 +1034,9 @@ function ecuacionSeccion(c, E) {
   for (const R of P.Rs) { const v = R.d[0] * n[0] + R.d[1] * n[1]; if (Math.abs(v) > 1e-9) ts.push([v, `${Math.abs(Math.abs(v) - 1) < 1e-9 ? "" : `(${num(v)})·`}${nomR(R)}`, {R, c: v}]); }
   for (const f of P.F) {
     const v = (f.d[0] * n[0] + f.d[1] * n[1]) / Math.hypot(...f.d);
-    if (Math.abs(v) < 1e-9) continue;
+    if (Math.abs(v) < 1e-6) continue;
     const e = dirEntera(...f.d);
-    ts.push([...tF(v, e && eje ? coefRad(eje === "y" ? e[1] : e[0], ...e) : fmt(Math.abs(v)), f.nom), {F: f.b.id, c: v}]);
+    ts.push([...tF(v, e && eje ? coefRad(eje === "y" ? e[1] : e[0], ...e) : fmtC(v), f.nom), {F: f.b.id, c: v}]);
   }
   const cab = eje === "y" ? "+↑ΣF<sub>y</sub>" : eje === "x" ? "+→ΣF<sub>x</sub>" : "ΣF<sub>⊥</sub>";
   return `<div>${cab} = 0: &nbsp;${linea(ts)} = 0</div>` + solucionSeccion(ts, linea);
@@ -1062,12 +1085,19 @@ function clicSierra(px, py) {
     const c = sec.cortes.find(x => x.id === sec.obj), E = estrategia(c);
     if (E && E.tipo === "M") {
       const N = nodoCercano(px, py, 14), P = N ? [N.x, N.y] : [wx(px), wy(py)];
-      const ok = Math.hypot(sx(P[0]) - sx(E.O[0]), sy(P[1]) - sy(E.O[1])) < 14;
+      const enO = Math.hypot(sx(P[0]) - sx(E.O[0]), sy(P[1]) - sy(E.O[1])) < 14;
+      const brazoPx = bb => { const A = node(bb.a), d = dirB(bb); return Math.abs((P[0] - A.x) * d[1] - (P[1] - A.y) * d[0]) / Math.hypot(...d) * view.k; };
+      const otrasCero = sec.cortes.every(x => x.id === sec.obj || brazoPx(barra(x.id)) < 8), ok = enO || (otrasCero && brazoPx(barra(sec.obj)) >= 8);
+      if (ok && !enO) {   // The chosen point is placed exactly on the other member's line (two cut members) and rounded
+        const o = sec.cortes.map(x => barra(x.id)).find(x => x.id !== sec.obj), Ao = node(o.a), d = dirB(o), L2 = d[0] * d[0] + d[1] * d[1];
+        const t = ((P[0] - Ao.x) * d[0] + (P[1] - Ao.y) * d[1]) / L2;
+        sec.puntoM = {obj: sec.obj, P: N ? P : [snapR(Ao.x + t * d[0]), snapR(Ao.y + t * d[1])]};
+      }
       if (ok) { sec.rev.add(sec.obj); sec.intento = {P, ok: true, msg: T("¡Correcto! Respecto a ese punto, las otras barras cortadas no tienen brazo: solo queda una incógnita.")}; }
       else {
         const ap = aparecen(P, true), b = barra(sec.obj), tiene = aparecen(P).some(x => x.id === b.id);
         sec.intento = {P, ok: false, msg: !tiene ? T`La línea de F${fsubTxt(b)} pasa por ese punto: su brazo es cero y no aparecería en la ecuación.`
-          : ap.length ? T`Respecto a ese punto también aparecería${ap.length > 1 ? "n" : ""} ${ap.map(x => fsub("F", nomBarra(x))).join(T(" y "))}, porque tiene${ap.length > 1 ? "n" : ""} brazo. Busca el punto por donde pasan las líneas de las otras barras cortadas.`
+          : ap.length ? T`Respecto a ese punto también aparecería${ap.length > 1 ? "n" : ""} ${listaF(ap)}, porque tiene${ap.length > 1 ? "n" : ""} brazo. Busca el punto por donde pasan las líneas de las otras barras cortadas.`
           : T("Prueba de nuevo.")};
       }
       draw(); return;
@@ -1080,6 +1110,7 @@ function clicSierra(px, py) {
   draw();
 }
 const fsubTxt = b => `<sub>${nomBarra(b)}</sub>`;
+const listaF = bs => { const t = bs.map(o => fsub("F", nomBarra(o))); return t.length < 2 ? t.join("") : t.slice(0, -1).join(", ") + T(" y ") + t[t.length - 1]; };
 const apagado = id => sierraOn && sec && !sec.err && sec.lado !== null && sec.comp.get(id) !== sec.lado;
 
 function dibujarSierra(g) {
@@ -1240,16 +1271,18 @@ function renderSeccion(box) {
     else if (E.tipo === "sola") cuerpo = T`<p class="nota">Es la única barra cortada.</p>`;
     else if (predecir && !sec.rev.has(sec.obj)) {
       if (E.tipo === "M") cuerpo = T`<p class="nota" style="color:var(--ink)"><b>¿Respecto a qué punto tomarías momentos para que solo aparezca ${F}?</b> Haz clic en el lienzo.</p>`;
-      else cuerpo = T`<p class="nota" style="color:var(--ink)"><b>${E.otros.map(o => fsub("F", nomBarra(o))).join(T(" y "))} son paralelas. ¿Qué ecuación usarías para despejar solo ${F}?</b></p>
+      else cuerpo = T`<p class="nota" style="color:var(--ink)"><b>${listaF(E.otros)} son paralelas. ¿Qué ecuación usarías para despejar solo ${F}?</b></p>
         <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-pred="M">ΣM respecto a un punto</button><button class="btn" data-pred="F">ΣF perpendicular a las paralelas</button></div>`;
       if (sec.intento && !sec.intento.ok) cuerpo += `<p class="status bad" style="margin:6px 0 0;font-size:13px">${sec.intento.msg}</p>`;
       cuerpo += T`<button class="btn" id="secVer" style="margin-top:6px">Mostrar</button>`;
     } else {
       if (sec.intento && sec.intento.ok) cuerpo += `<p class="status ok" style="margin:6px 0 0;font-size:13px">${sec.intento.msg}</p>`;
-      const O = E.tipo === "M" ? (E.nodo ? T`al nodo <b>${E.nodo.name}</b>` : T`al punto <b>O</b> = (${fmt(E.O[0])}, ${fmt(E.O[1])}) ${UL()}, fuera de la armadura`) : "";
+      const cx = v => fmt(v).replace(/^-/, "−"), una = E.otros.length === 1, lst = listaF(E.otros);
+      const O = E.tipo === "M" ? (E.nodo ? T`al nodo <b>${E.nodo.name}</b>` : una ? T`al punto <b>O</b> = (${cx(E.O[0])}, ${cx(E.O[1])}) ${UL()}` : T`al punto <b>O</b> = (${cx(E.O[0])}, ${cx(E.O[1])}) ${UL()}, fuera de la armadura`) : "";
       cuerpo += E.tipo === "M"
-        ? T`<p class="nota">Momentos respecto ${O}: ahí se cortan las líneas de ${E.otros.map(o => fsub("F", nomBarra(o))).join(T(" y "))}, que no aparecen. Antihorario positivo.</p>`
-        : T`<p class="nota">Suma de fuerzas perpendicular a ${E.otros.map(o => fsub("F", nomBarra(o))).join(T(" y "))} (paralelas): ellas no aparecen.</p>`;
+        ? (una ? T`<p class="nota">Momentos respecto ${O}: por ahí pasa la línea de ${lst}, que no aparece. Antihorario positivo.</p>`
+               : T`<p class="nota">Momentos respecto ${O}: ahí se cortan las líneas de ${lst}, que no aparecen. Antihorario positivo.</p>`)
+        : T`<p class="nota">Suma de fuerzas perpendicular a ${lst} (paralelas): ellas no aparecen.</p>`;
       cuerpo += T`<div class="eqs">${ecuacionSeccion(c, E)}</div><p class="nota">Una sola incógnita: ${F}.</p>`;
     }
   } else cuerpo = T`<p class="nota">Elige la fuerza que quieres despejar.</p>`;
@@ -1330,7 +1363,7 @@ function tablaBarras() {
   return T`<h2 style="margin:12px 0 2px">Fuerzas en las barras</h2>
     <div class="ley"><span><i style="border-color:var(--ten)"></i>Tensión (T)</span><span><i style="border-color:var(--com)"></i>Compresión (C)</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>Fuerza cero</span></div>
     <table class="tbf">${filas.map(({b, f, n}) => { const v = f.valor, z = Math.abs(v) < 1e-9;
-      return `<tr data-hl="${b.id}"${hlBarra === b.id ? ' class="on"' : ""}><td>${fsub("F", n)}</td><td>${z ? "0" : `${exactoTxt({texto: f.texto.replace(/^[−-]/, ""), valor: Math.abs(v)})} ${UF(Math.abs(v))}`}</td><td style="color:${z ? "var(--ink2)" : v > 0 ? "var(--ten)" : "var(--com)"}">${z ? "" : v > 0 ? "T" : "C"}</td></tr>`; }).join("")}</table>
+      return `<tr data-hl="${b.id}"${hlBarra === b.id ? ' class="on"' : ""}><td>${fsub("F", n)}</td><td>${z ? "0" : `${exactoTxt({texto: v < 0 ? (f.texto_neg || f.texto.replace(/^[−-]/, "")) : f.texto, valor: Math.abs(v)})} ${UF(Math.abs(v))}`}</td><td style="color:${z ? "var(--ink2)" : v > 0 ? "var(--ten)" : "var(--com)"}">${z ? "" : v > 0 ? "T" : "C"}</td></tr>`; }).join("")}</table>
     <p class="muted" style="margin:6px 0 0">Se supuso tensión en todas las barras: ${fsub("F", "")} positiva indica tensión y ${fsub("F", "")} negativa, compresión.</p>`;
 }
 const valorSol = R => {
@@ -1343,9 +1376,9 @@ function sentido(R, v) {
   const d = v < 0 ? R.d.map(c => -c) : R.d;
   if (Math.abs(d[1]) < 1e-9) return d[0] > 0 ? T("hacia la derecha") : T("hacia la izquierda");
   if (Math.abs(d[0]) < 1e-9) return d[1] > 0 ? T("hacia arriba") : T("hacia abajo");
-  return T("normal a la superficie de apoyo");
+  return T`${fmt(Math.round(Math.atan2(d[1], d[0]) * 1800 / Math.PI) / 10).replace(/^-/, "−")}° respecto a +x (normal a la superficie de apoyo)`;
 }
-const exactoTxt = x => (/^[−-]?\d+$/.test(x.texto) ? fmt(x.valor) : `${x.texto} ≈ ${fmt(x.valor)}`).replace(/-/g, "−");
+const exactoTxt = x => (/^[−-]?\d+$/.test(x.texto) || (sol && sol.res.aprox) ? fmt(x.valor) : `${x.texto} ≈ ${fmt(x.valor)}`).replace(/-/g, "−");
 function guiaMetodo() {
   if (!metodo) return T`<p class="status ok" style="margin:10px 0 0"><b>Paso 2:</b> elige el método. «Nodos» calcula todas las fuerzas; «Secciones» corta la armadura para hallar barras en particular.</p>`;
   if (metodo === "secciones") return T`<p class="status" style="margin:10px 0 0"><b>Método de secciones:</b> traza el corte sobre la armadura, elige la parte y despeja la barra que buscas en el recuadro.</p>`;
@@ -1355,7 +1388,7 @@ function copiarResultados() {
   if (!resuelto()) return;
   const dec = (1.5).toLocaleString().includes(",") ? "," : ".";
   const num = v => String(Math.round(v * 1e6) / 1e6).replace(".", dec);
-  const ex = t => t.replace(/-/g, "−").replace(/\//g, " / ");
+  const ex = t => sol.res.aprox ? "—" : t.replace(/-/g, "−").replace(/\//g, " / ");
   const filas = [[T("Kit de Construcción de Armaduras — resultados")], [T`Unidades: ${UF()} y ${UL()}. Convención: reacciones en el sentido supuesto; barras con tensión positiva.`], [],
     [T("Reacción"), T("Valor exacto"), T("Valor"), T("Sentido real")]];
   for (const R of S.sup.flatMap(reaccionesDe)) { const x = valorSol(R); if (!x) continue;
@@ -1363,7 +1396,7 @@ function copiarResultados() {
   if (metodo === "nodos") {
     filas.push([], [T("Barra"), T("Valor exacto"), T("Valor"), T("Tipo")]);
     for (const b of [...S.bars].sort((p, q) => nomBarra(p).localeCompare(nomBarra(q)))) { const f = fuerzaBarra(b.id); if (!f) continue;
-      filas.push(["F_" + nomBarra(b), ex(f.texto), num(f.valor), Math.abs(f.valor) < 1e-9 ? "cero" : f.valor > 0 ? "T" : "C"]); }
+      filas.push(["F_" + nomBarra(b), ex(f.texto), num(f.valor), Math.abs(f.valor) < 1e-9 ? T("cero") : f.valor > 0 ? "T" : "C"]); }
   }
   const txt = filas.map(f => f.join("\t")).join("\n");
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -1380,6 +1413,10 @@ function tMotivo(t) {
   if (idioma !== "en") return t;
   let m = t.match(/^En el nodo (\w+) todas las barras \(y reacciones\) están en una misma recta/);
   if (m) return `At joint ${m[1]} all members (and reactions) lie on one line: the joint cannot resist forces perpendicular to it.`;
+  m = t.match(/^Con (\d+) reacci(?:ón|ones) la armadura puede desplazarse/);
+  if (m) return `With ${m[1]} reaction${m[1] === "1" ? "" : "s"} the truss can translate or rotate as a whole: supports are missing.`;
+  m = t.match(/^Barras repetidas entre los mismos nodos: ([^.]+)\./);
+  if (m) return `Repeated members between the same joints: ${m[1]}. At least one member is redundant.`;
   m = t.match(/^m \+ r = (\d+) > 2n = (\d+)/);
   if (m) return `m + r = ${m[1]} > 2n = ${m[2]}: there are more unknowns than equations.`;
   return T(t);
@@ -1400,7 +1437,7 @@ function bloqueResultado() {
     return `<div>${nom} = ${exactoTxt(x)} ${UF(v)} <span class="int">→ ${inter}</span></div>`;
   }).join("");
   return T`<h2 style="margin:12px 0 4px">Resultado</h2><p class="status ok" style="margin:0 0 4px">Isostática y estable: m + r = 2n = ${2 * r.n} y las ${2 * r.n} ecuaciones son independientes.</p>
-    <div class="res">${filas}</div><p class="muted" style="margin:6px 0 0">Un valor negativo indica que la reacción actúa en sentido contrario al supuesto. En el lienzo se dibuja en su sentido real.</p>${guiaMetodo()}${tablaBarras()}
+    <div class="res">${filas}</div>${r.aprox ? T("<p class=\"muted\" style=\"margin:6px 0 0\">Hay ángulos sin forma exacta: los resultados se dan solo en decimales.</p>") : ""}<p class="muted" style="margin:6px 0 0">Un valor negativo indica que la reacción actúa en sentido contrario al supuesto. En el lienzo se dibuja en su sentido real.</p>${guiaMetodo()}${tablaBarras()}
     <button class="btn" id="bCopiarRes" style="margin-top:10px;width:100%" title="Copia las reacciones${metodo === "nodos" ? T(" y las fuerzas en las barras") : ""} para pegarlas en Excel o en Word">📋 Copiar resultados</button>`;
 }
 
@@ -1605,7 +1642,7 @@ function contar() {
     txt = T`Extremo${sueltos > 1 ? "s" : ""} suelto${sueltos > 1 ? "s" : ""} (en rojo): ${nom}. Un nodo con una sola barra y sin apoyo no puede estar en equilibrio. Arrastra el extremo hasta otro extremo hasta que aparezca el círculo punteado.`; cls = "bad"; }
   else if (r < 3) { txt = T`Faltan apoyos: se necesitan al menos 3 reacciones (hay ${r}).`; cls = "bad"; }
   else if (m + r < 2 * n) { const k = 2 * n - m - r; txt = T`Falta${k > 1 ? "n" : ""} ${k} barra${k > 1 ? "s" : ""} o ${k > 1 ? "reacciones" : "reacción"}: la armadura sería inestable.`; cls = "bad"; }
-  else if (m + r > 2 * n) { const k = m + r - 2 * n; txt = T`Sobra${k > 1 ? "n" : ""} ${k}: la armadura sería hiperestática.`; cls = "bad"; }
+  else if (m + r > 2 * n) { const k = m + r - 2 * n; txt = T`Sobra${k > 1 ? "n" : ""} ${k} barra${k > 1 ? "s" : ""} o ${k > 1 ? "reacciones" : "reacción"}: la armadura sería hiperestática.`; cls = "bad"; }
   else { txt = sol && sol.res.ok ? T("m + r = 2n y las ecuaciones son independientes: isostática y estable.") : T("m + r = 2n. Lista para el cálculo (la estabilidad se confirmará al resolver)."); cls = "ok"; }
   st.textContent = txt; st.className = "status " + cls;
   $("rConteo").textContent = m ? `m + r = ${m + r} · 2n = ${2 * n}${cls === "ok" ? " ✓" : ""}` : ""; $("rConteo").className = "resu " + cls;
@@ -1683,20 +1720,20 @@ function autoFusion(ids) {
 // ======================================================================
 // 14.- PIECE CREATION
 // ======================================================================
-function crearPieza(k, x, y) {
+function crearPieza(k, x, y, idNodo) {
   guardar();
-  x = snapV(x); y = snapV(y);
   if (k === "h" || k === "v" || k === "i") {
+    x = snapV(x); y = snapV(y);   // Only new geometry snaps to the grid; supports and loads look for the joint under the pointer
     if (S.bars.length >= MAX_M) { hist.pop(); toast(T`Límite de ${MAX_M} barras`); return false; }
     const d = k === "h" ? [2, 0] : k === "v" ? [0, 2] : [1.5, 2];
     const A = addNode(x, y), B = addNode(snapR(x + d[0]), snapR(y + d[1]));
     S.bars.push({id: S.seq++, a: A.id, b: B.id, k});
     autoFusion([A.id, B.id]);
-    if (S.nodes.length > MAX_N) { S = JSON.parse(hist.pop()); toast(T`Límite de ${MAX_N} nodos: une la barra a nodos existentes`); draw(); return false; }
+    if (S.nodes.length > MAX_N) { S = desde(hist.pop()); toast(T`Límite de ${MAX_N} nodos: une la barra a nodos existentes`); draw(); return false; }
     sel = {t: "bar", id: S.bars[S.bars.length - 1].id};
     draw(); return true;
   }
-  const N = nodoCercano(sx(x), sy(y), 26);
+  const N = idNodo ? node(idNodo) : nodoCercano(sx(x), sy(y), 26);
   if (!N) { hist.pop(); toast(T("Suelta el apoyo o la carga sobre un nodo")); return false; }
   if (k === "pin" || k === "roller") {
     const prev = S.sup.find(s => s.node === N.id);
@@ -1726,13 +1763,19 @@ for (const it of document.querySelectorAll(".item")) {
     e.preventDefault();
     const k = it.dataset.k, x0 = e.clientX, y0 = e.clientY;
     let movido = false;
-    fantasma = it.querySelector("svg").cloneNode(true);
-    Object.assign(fantasma.style, {position: "fixed", width: "96px", height: "40px", pointerEvents: "none", opacity: .85, zIndex: 20, left: (x0 - 48) + "px", top: (y0 - 20) + "px"});
-    document.body.appendChild(fantasma);
-    const mv = ev => { movido = movido || Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6; fantasma.style.left = (ev.clientX - 48) + "px"; fantasma.style.top = (ev.clientY - 20) + "px"; };
+    // The ghost appears only when the finger or mouse actually drags: a horizontal swipe on a phone scrolls the palette instead.
+    const mv = ev => {
+      movido = movido || Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6;
+      if (movido && !fantasma) {
+        fantasma = it.querySelector("svg").cloneNode(true);
+        Object.assign(fantasma.style, {position: "fixed", width: "96px", height: "40px", pointerEvents: "none", opacity: .85, zIndex: 20});
+        document.body.appendChild(fantasma);
+      }
+      if (fantasma) { fantasma.style.left = (ev.clientX - 48) + "px"; fantasma.style.top = (ev.clientY - 20) + "px"; }
+    };
     const up = ev => {
       removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancelar);
-      fantasma.remove(); fantasma = null;
+      if (fantasma) { fantasma.remove(); fantasma = null; }
       const R = cv.getBoundingClientRect();
       if (!movido) { colocarCentro(k); return; }
       if (ev.clientX >= R.left && ev.clientX <= R.right && ev.clientY >= R.top && ev.clientY <= R.bottom) {
@@ -1748,7 +1791,7 @@ for (const it of document.querySelectorAll(".item")) {
 }
 function colocarCentro(k) {
   if (["pin", "roller", "load"].includes(k)) {
-    if (sel && sel.t === "node") { const N = node(sel.id); crearPieza(k, N.x, N.y); }
+    if (sel && sel.t === "node") { const N = node(sel.id); crearPieza(k, N.x, N.y, N.id); }
     else toast(T("Selecciona un nodo y vuelve a hacer clic, o arrastra la pieza sobre el nodo"));
     return;
   }
@@ -1761,14 +1804,16 @@ function colocarCentro(k) {
 let drag = null;
 const dedos = new Map();
 function iniciarPinza() {
-  if (drag && ["node", "bar", "rot"].includes(drag.t) && hist.length) S = JSON.parse(hist.pop());
+  if (drag && ["node", "bar", "rot"].includes(drag.t) && hist.length) S = desde(hist.pop());
   guias = []; imanes = null; imanBarra = null;
   const [a, b] = [...dedos.values()], R = cv.getBoundingClientRect(), mx = (a.x + b.x) / 2 - R.left, my = (a.y + b.y) / 2 - R.top;
   drag = {t: "pinza", d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, k0: view.k, wx0: wx(mx), wy0: wy(my)};
 }
 cv.addEventListener("pointerdown", e => {
   const R = cv.getBoundingClientRect(), px = e.clientX - R.left, py = e.clientY - R.top;
-  const g = e.target.closest("[data-t]");
+  let g = e.target.closest("[data-t]");
+  const Nc = !movilOn && nodoCercano(px, py, e.pointerType === "touch" ? 16 : 9);   // A joint under a load arrow or support stays reachable
+  if (Nc && (!g || ["load", "sup", "bar"].includes(g.dataset.t))) g = cv.querySelector(`g[data-t="node"][data-id="${Nc.id}"]`) || g;
   cv.setPointerCapture(e.pointerId);
   dedos.set(e.pointerId, {x: e.clientX, y: e.clientY});
   if (dedos.size === 2) { pararAnim(); iniciarPinza(); draw(); return; }
@@ -1870,7 +1915,7 @@ cv.addEventListener("pointermove", e => {
 const soltarDedo = e => { dedos.delete(e.pointerId); };
 cv.addEventListener("pointercancel", e => {
   soltarDedo(e);
-  if (drag && ["node", "bar", "rot"].includes(drag.t) && drag.moved && hist.length) S = JSON.parse(hist.pop());
+  if (drag && ["node", "bar", "rot"].includes(drag.t) && drag.moved && hist.length) S = desde(hist.pop());
   drag = null; guias = []; imanes = null; imanBarra = null; draw();
 });
 cv.addEventListener("pointerup", e => {
@@ -1989,7 +2034,7 @@ function editor() {
       const N = node(movil), F = node(other(b, movil));
       guardar();
       if (!intentarMover(movil, F.x + dxN - N.x, F.y + dyN - N.y) || Math.abs(N.x - (F.x + dxN)) > 1e-6 || Math.abs(N.y - (F.y + dyN)) > 1e-6) {
-        S = JSON.parse(hist.pop()); toast(T("No se puede: ese nodo está fijado por otras barras. Muévelo arrastrando."));
+        S = desde(hist.pop()); toast(T("No se puede: ese nodo está fijado por otras barras. Muévelo arrastrando."));
       }
       draw();
     };
@@ -2028,7 +2073,7 @@ function editor() {
       if (!isFinite(x) || !isFinite(y)) return toast(T("Coordenadas no válidas"));
       guardar();
       const r = intentarMover(N.id, x - N.x, y - N.y); delete N.cruce;
-      if (!r || Math.abs(N.x - x) > 1e-6 || Math.abs(N.y - y) > 1e-6) { S = JSON.parse(hist.pop()); toast(T("Ese movimiento rompería una barra horizontal o vertical")); }
+      if (!r || Math.abs(N.x - x) > 1e-6 || Math.abs(N.y - y) > 1e-6) { S = desde(hist.pop()); toast(T("Ese movimiento rompería una barra horizontal o vertical")); }
       draw(); };
     $("eX").onchange = mv; $("eY").onchange = mv;
   } else if (sel.t === "sup") {
@@ -2052,7 +2097,7 @@ function editor() {
     h += T`<label><span>Dibujo</span><select id="ePos"><option value="llega" ${L.pos !== "sale" ? "selected" : ""}>Llega al nodo (encima)</option><option value="sale" ${L.pos === "sale" ? "selected" : ""}>Sale del nodo (colgando)</option></select><span class="u"></span></label>`;
     const incl = barsAt(L.node).filter(b => b.k === "i"), bp = perpBarra(L);
     if (incl.length) h += `<div class="row">${incl.map(b => `<button class="btn" data-perp="${b.id}" ${bp && bp.id === b.id ? 'aria-pressed="true" style="border-color:var(--acc)"' : ""}>⟂ a ${node(L.node).name}${node(other(b, L.node)).name}</button>`).join("")}</div>`;
-    h += T`<p class="muted" style="margin:4px 0">Ángulo desde +x; −90° = hacia abajo. También puedes girar la flecha arrastrando su extremo El dibujo no cambia la fuerza.</p>`;
+    h += T`<p class="muted" style="margin:4px 0">Ángulo desde +x; −90° = hacia abajo. También puedes girar la flecha arrastrando su extremo. El dibujo no cambia la fuerza.</p>`;
     E.innerHTML = h;
     for (const bt of E.querySelectorAll("[data-perp]")) bt.onclick = () => {
       const b = S.bars.find(x => x.id === +bt.dataset.perp), O = node(other(b, L.node)), N = node(L.node), d = [O.x - N.x, O.y - N.y];
@@ -2097,7 +2142,7 @@ function invertir() {
     const xn = snapR(2 * F.x - M.x);
     ok = intentarMover(M.id, xn - M.x, 0) && Math.abs(M.x - xn) < 1e-6;
   }
-  if (!ok) { S = JSON.parse(hist.pop()); toast(T("No se puede invertir: sus dos extremos están unidos. Desconecta uno primero.")); }
+  if (!ok) { S = desde(hist.pop()); toast(T("No se puede invertir: sus dos extremos están unidos. Desconecta uno primero.")); }
   else { autoFusion(S.nodes.map(n => n.id)); toast(T("Inclinación invertida")); }
   draw();
 }
@@ -2178,7 +2223,7 @@ function ajustarABarras() {
     return fin;
   };
   const nA = cA ? fijar(b.a, cA) : b.a, nB = cB ? fijar(b.b, cB) : b.b;
-  if (nA === nB || !S.bars.includes(b)) { S = JSON.parse(hist.pop()); return toast(T("No se pudo ajustar la barra")); }
+  if (nA === nB || !S.bars.includes(b)) { S = desde(hist.pop()); return toast(T("No se pudo ajustar la barra")); }
   sel = {t: "bar", id: b.id};
   toast(T`Barra ajustada entre ${node(nA).name} y ${node(nB).name}`);
   draw();
@@ -2290,7 +2335,7 @@ function desconectar() {
       if (b.a === N.id) b.a = nn.id; else b.b = nn.id;
     });
   }
-  if (S.nodes.length > MAX_N) { S = JSON.parse(hist.pop()); toast(T`No se puede: se superarían ${MAX_N} nodos`); }
+  if (S.nodes.length > MAX_N) { S = desde(hist.pop()); toast(T`No se puede: se superarían ${MAX_N} nodos`); }
   else toast(sel.t === "bar" ? T("Barra separada de la estructura") : T("Nodo desconectado"));
   draw();
 }
@@ -2344,7 +2389,7 @@ $("aCortar").onclick = desconectar;
   const A = $("acciones"), asa = $("accAsa"); let arr = null;
   asa.addEventListener("pointerdown", e => {
     e.preventDefault();
-    const B = A.getBoundingClientRect(), P = $("stage").getBoundingClientRect();
+    const B = A.getBoundingClientRect(), P = getComputedStyle(A).position === "fixed" ? {left: 0, top: 0, width: innerWidth, height: innerHeight} : $("stage").getBoundingClientRect();
     arr = {dx: e.clientX - B.left, dy: e.clientY - B.top, P};
     asa.setPointerCapture(e.pointerId);
   });
@@ -2405,7 +2450,7 @@ function ponerModo(m) {
   Object.assign($("lupa").style, {left: "", top: "", right: ""});
   $("mConst").setAttribute("aria-pressed", m === "construir"); $("mAnal").setAttribute("aria-pressed", m === "analizar");
   for (const it of document.querySelectorAll(".item")) it.classList.toggle("off", m === "analizar");
-  encuadrar(m === "analizar" ? 350 : 0);
+  encuadrar(margenLupa());
   draw();
   if (m === "analizar") toast(T("Paso 1: determina las reacciones"));
 }
@@ -2414,7 +2459,7 @@ function plegarPanel(sin) {
   $("bPanel").textContent = sin ? T("‹ Panel") : "›"; $("bPanel").title = sin ? T("Mostrar el panel") : T("Ocultar el panel para ver la armadura más grande");
   $("bPanel").setAttribute("aria-label", sin ? T("Mostrar panel") : T("Ocultar panel"));
   try { localStorage.setItem("kitPanel", sin ? "0" : "1"); } catch (e) {}
-  encuadrar(modo === "analizar" ? 350 : 0); draw();
+  encuadrar(margenLupa()); draw();
 }
 $("bPanel").onclick = () => plegarPanel(!$("app").classList.contains("sinLado"));
 try { if (localStorage.getItem("kitPanel") === "0") { $("app").classList.add("sinLado"); $("bPanel").textContent = T("‹ Panel"); $("bPanel").title = T("Mostrar el panel"); } } catch (e) {}
@@ -2449,7 +2494,7 @@ $("ejemplo").onchange = () => {
   for (const m of e.b) { const b = {id: S.seq++, a: id[m[0]], b: id[m[1]]}; b.k = clasificar(b); S.bars.push(b); }
   for (const [n, t, a] of e.s) S.sup.push({id: S.seq++, node: id[n], type: t, ang: a || 0});
   S.tpl = {k, nom: e.t, roles: Object.fromEntries(Object.entries(e.r).map(([r, ns]) => [r, ns.map(n => id[n])]))};
-  sel = null; lupa = null; sec = null; encuadrar(modo === "analizar" ? 350 : 0); draw(); toast(T`Plantilla cargada: ${T(e.t)}`);
+  sel = null; lupa = null; sec = null; encuadrar(margenLupa()); draw(); toast(T`Plantilla cargada: ${T(e.t)}`);
 };
 function panelPlantilla() {
   const B = $("tplBox"), tp = S.tpl;
@@ -2485,21 +2530,31 @@ $("dlgCancel").onclick = () => $("dlg").close();
 $("dlgOk").onclick = () => {
   try {
     const d = JSON.parse($("dlgTx").value), A = d.armadura;
-    if (!Array.isArray(A.nodes) || !Array.isArray(A.bars)) throw 0;
-    guardar(); S = {nodes: A.nodes, bars: A.bars, sup: A.sup || [], loads: A.loads || [], seq: A.seq || 1000};
-    for (const n of S.nodes) n.name = String(n.name).slice(0, 3);
+    if (!A || !Array.isArray(A.nodes) || !Array.isArray(A.bars)) throw 0;
+    // Everything is checked before the current design is replaced.
+    const ids = new Set(A.nodes.map(n => n.id)), num = v => typeof v === "number" && isFinite(v), sup = A.sup || [], loads = A.loads || [];
+    const nombres = A.nodes.map(n => String(n.name).slice(0, 3).toUpperCase());
+    if (ids.size !== A.nodes.length || new Set(nombres).size !== nombres.length || A.nodes.length > MAX_N || A.bars.length > MAX_M) throw 0;
+    if (!A.nodes.every(n => num(n.x) && num(n.y) && /^[A-Z]{1,3}$/.test(String(n.name).toUpperCase()))) throw 0;
+    if (!A.bars.every(b => ids.has(b.a) && ids.has(b.b) && b.a !== b.b)) throw 0;
+    if (!sup.every(x => ids.has(x.node) && ["pin", "roller"].includes(x.type)) || !loads.every(l => ids.has(l.node) && num(l.mag) && num(l.ang))) throw 0;
+    if (movilOn) salirMovil();
+    sierraOn = false; metodo = null;
+    guardar(); S = {nodes: A.nodes, bars: A.bars, sup, loads, seq: A.seq || 1000};
+    if (A.tpl && A.tpl.roles && Object.values(A.tpl.roles).every(ns => Array.isArray(ns) && ns.every(i => ids.has(i)))) S.tpl = A.tpl;
+    S.nodes.forEach((n, i) => n.name = nombres[i]);
     if (d.unidades) $("oUni").value = ["si", "us", "kip"].includes(d.unidades) ? d.unidades : "si";
-    $("dlg").close(); sel = null; sec = null; encuadrar(); draw(); toast(T("Diseño abierto"));
+    $("dlg").close(); sel = null; sec = null; lupa = null; encuadrar(); draw(); toast(T("Diseño abierto"));
   } catch { toast(T("El texto no es un diseño válido")); }
 };
 $("bReiniciar").onclick = () => { guardar(); S = {nodes: [], bars: [], sup: [], loads: [], seq: 1}; sel = null; sec = null; encuadrar(); draw(); toast(T("Lienzo vacío (puedes deshacer)")); };
 $("bDeshacer").onclick = deshacer;
 $("zMas").onclick = () => zoom(1.2);
-$("bEncuadrar").onclick = () => { encuadrar(modo === "analizar" ? 350 : 0); draw(); }; $("zMenos").onclick = () => zoom(1 / 1.2);
+$("bEncuadrar").onclick = () => { encuadrar(margenLupa()); draw(); }; $("zMenos").onclick = () => zoom(1 / 1.2);
 for (const id of ["oReac", "oFza", "oFle", "oCot", "oEtq", "oLon", "oAng", "oGrid", "oGuia", "oPaso", "oUni"]) $(id).onchange = draw;
 addEventListener("keydown", e => {
   if (e.target.matches("input,textarea,select")) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacer(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (modo === "construir") deshacer(); }
   if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); eliminar(); }
   if (e.key === "Escape") { sel = null; draw(); }
   if (e.key.toLowerCase() === "r" && sel && sel.t === "sup") rotar();
@@ -2524,7 +2579,8 @@ let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList
   const PASOS = [
     {t: "Construye con la paleta", x: "Arrastra barras, apoyos y cargas al lienzo. También puedes partir de una armadura del menú «Plantillas…».", prep: enConstruir, el: () => caja($("pal"))},
     {t: "Arma en el lienzo", x: "Acerca un extremo a otro hasta ver el círculo punteado para unirlos. Arrastra los nodos para ajustar la forma y haz clic en una pieza para editarla.", prep: enConstruir, el: () => caja($("stage"))},
-    {t: "Revisa el conteo", x: "El panel derecho indica si m + r = 2n y qué falta para que la armadura esté lista. Puedes ocultarlo con «›» para ver la armadura más grande.", prep: enConstruir,
+    {t: "Revisa el conteo", x: "El panel derecho indica si m + r = 2n y qué falta para que la armadura esté lista. Puedes ocultarlo con «›» para ver la armadura más grande.",
+     xm: "El panel de abajo indica si m + r = 2n y qué falta para que la armadura esté lista.", prep: enConstruir,
       el: () => $("app").classList.contains("sinLado") ? caja($("bPanel")) : caja(document.querySelector(".side"))},
     {t: "Analizar · paso 1: reacciones", x: "En «Analizar», lo primero es determinar las reacciones con el cuerpo libre de la armadura completa.", prep: enAnalizar, el: () => caja($("bResolver"))},
     {t: "Analizar · paso 2: el método", x: "Después elige el método: «Nodos» calcula todas las fuerzas; «Secciones» corta la armadura para hallar barras en particular. «Supuesto | Resuelto» compara lo planteado con lo obtenido.", prep: enAnalizar, el: () => caja($("mLbl"), $("bNodos"), $("bSierra"))},
@@ -2532,11 +2588,13 @@ let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList
   let i = 0;
   function mostrar() {
     const P = PASOS[i]; P.prep();
-    $("guiaTit").textContent = T(P.t); $("guiaTxt").textContent = T(P.x) + (cargado && i === 3 ? T(" (Cargamos un puente de ejemplo; al terminar la guía vuelve tu diseño.)") : "");
+    $("guiaTit").textContent = T(P.t); $("guiaTxt").textContent = T(P.xm && innerWidth <= 860 ? P.xm : P.x) + (cargado && i === 3 ? T(" (Cargamos un puente de ejemplo; al terminar la guía vuelve tu diseño.)") : "");
     $("guiaPts").textContent = `${i + 1} / ${PASOS.length}`;
     $("guiaAnt").disabled = i === 0; $("guiaSig").textContent = i === PASOS.length - 1 ? T("Terminar") : T("Siguiente");
     requestAnimationFrame(() => {
-      const r = P.el(), H = $("guiaHueco"), G = $("guiaGlobo"), m = 6;
+      let r = P.el();
+      if (r && (r.top < 0 || r.top + 60 > innerHeight)) { scrollBy(0, r.top - 90); r = P.el(); }
+      const H = $("guiaHueco"), G = $("guiaGlobo"), m = 6;
       if (!r) { H.style.cssText = "width:0;height:0"; } else Object.assign(H.style, {left: r.left - m + "px", top: r.top - m + "px", width: r.width + 2 * m + "px", height: r.height + 2 * m + "px"});
       const gw = G.offsetWidth, gh = G.offsetHeight, vw = innerWidth, vh = innerHeight;
       let x, y;
@@ -2556,7 +2614,7 @@ let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList
     try { localStorage.setItem("kitGuia", "vista"); } catch (e) {}
     if (antes) {
       const cambio = cargado || modo !== antes.modo;
-      if (cargado) { S = JSON.parse(antes.S); hist.length = Math.min(hist.length, antes.h); }
+      if (cargado) { S = desde(antes.S); hist.length = Math.min(hist.length, antes.h); }
       if (modo !== antes.modo) ponerModo(antes.modo);
       if (cambio) { Object.assign(view, antes.view); sel = null; draw(); }
     }
@@ -2594,13 +2652,28 @@ let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList
   }
   function ponerIdioma(l) {
     idioma = l; try { localStorage.setItem("kitIdioma", l); } catch (e) {}
+    $("lupa").dataset.clave = "";   // The moving-load box is rebuilt in the new language
     traducirEstatico(); draw(); traducirEstatico();
   }
   $("lES").onclick = () => ponerIdioma("es"); $("lEN").onclick = () => ponerIdioma("en");
   traducirEstatico();
 }
 
-const ro = new ResizeObserver(() => { if (!ro.init) { ro.init = 1; encuadrar(); } draw(); });
+// On phones the canvas takes the rest of the first screen, so its bottom action bar is always reachable.
+function altoLienzo() {
+  if (innerWidth > 860) return $("app").style.removeProperty("--hLienzo");
+  const top = $("stage").getBoundingClientRect().top + scrollY;
+  $("app").style.setProperty("--hLienzo", Math.max(180, Math.round(innerHeight - top - 6)) + "px");
+}
+addEventListener("resize", altoLienzo); altoLienzo();
+const ro = new ResizeObserver(() => {
+  const w = W(), h = H(), cambio = ro.w && (Math.abs(w - ro.w) > ro.w * .25 || Math.abs(h - ro.h) > ro.h * .25);
+  if (!ro.init || cambio) {
+    ro.init = 1; encuadrar(margenLupa());
+    for (const e of [$("acciones"), $("lupa")]) Object.assign(e.style, {left: "", top: "", right: "", bottom: "", transform: ""});   // Floating boxes return inside the canvas
+  }
+  ro.w = w; ro.h = h; draw();
+});
 ro.observe(cv);
 }
 </script>

@@ -122,7 +122,7 @@ class Armadura:
                 R.append((sp.Symbol(f"{n}_y"), n, (0, 1)))
             else:
                 d = ap[1]
-                eje = "y" if d == (0, 1) else ("x" if d == (1, 0) else "")
+                eje = "y" if d[0] == 0 else ("x" if d[1] == 0 else "")
                 R.append((sp.Symbol(f"{n}{('_' + eje) if eje else ''}"), n, d))
         return R
 
